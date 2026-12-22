@@ -113,6 +113,12 @@ def _auth_results(msg: EmailMessage) -> dict[str, str]:
     return results
 
 
+def is_mailing_list(msg) -> bool:
+    """A mailing list or newsletter (it says so in its headers)."""
+    precedence = str(msg.get("Precedence", "")).strip().lower()
+    return bool(msg.get("List-Id") or msg.get("List-Unsubscribe") or msg.get("List-Post") or precedence in ("list", "bulk"))
+
+
 def analyze(msg: EmailMessage) -> HeaderReport:
     """Run every header check and return a report with red flags."""
     name, address = parseaddr(str(msg.get("From", "")))
@@ -135,14 +141,18 @@ def analyze(msg: EmailMessage) -> HeaderReport:
     if auth and all(auth.get(m) in (None, "none", "neutral") for m in ("spf", "dkim", "dmarc")):
         rep.flags.append(Flag("no_authentication", "low", "No SPF, DKIM or DMARC pass found for the sender"))
 
-    # 2. Reply-To on a different domain
+    # Mailing lists and newsletters set their own Reply-To / bounce address: not a warning sign there.
+    is_list = is_mailing_list(msg)
+
+    # 2. Reply-To on a different domain (strong sign only when replies go to a free personal account)
     for addr in (a.strip() for a in reply_to.split(",") if a.strip()):
-        if not _same_org(from_dom, _domain(addr)):
-            rep.flags.append(Flag("reply_to_mismatch", "high",
+        if not _same_org(from_dom, _domain(addr)) and not is_list:
+            free_reply = _domain(addr) in FREE_MAIL and from_dom not in FREE_MAIL
+            rep.flags.append(Flag("reply_to_mismatch", "high" if free_reply else "medium",
                                   f"Replies go to {addr}, not to the sender {address}"))
 
     # 3. Return-Path on a different domain
-    if return_path and not _same_org(from_dom, _domain(return_path)):
+    if return_path and not _same_org(from_dom, _domain(return_path)) and not is_list:
         rep.flags.append(Flag("return_path_mismatch", "medium",
                               f"Bounce address {return_path} is on a different domain than {address}"))
 
@@ -157,9 +167,14 @@ def analyze(msg: EmailMessage) -> HeaderReport:
                                   f"{'the look-alike domain ' if lookalike else ''}{from_dom or 'an unknown domain'}"))
             break
 
+    # 4b. The sender's own domain imitates a brand (paypal-secure-mail.com)
+    from .rules import lookalike_brand
+    if from_dom and (brand := lookalike_brand(from_dom)):
+        rep.flags.append(Flag("sender_lookalike", "high", f"The sender's domain {from_dom} imitates {brand.title()}"))
+
     # 5. Display name contains a different email address
     hidden = re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", name)
-    if any(h.lower() != address.lower() for h in hidden):
+    if any(h.lower() != address.lower() and not _same_org(from_dom, _domain(h)) for h in hidden):
         rep.flags.append(Flag("display_name_spoof", "high",
                               f"Sender name shows {hidden[0]} but the real address is {address}"))
 
@@ -169,7 +184,8 @@ def analyze(msg: EmailMessage) -> HeaderReport:
                               f"'{name}' sounds official but uses a free {from_dom} account"))
 
     # 7. "Re:" subject that isn't really a reply (makes a first contact look like an ongoing conversation)
-    if re.match(r"\s*re\s*:", rep.subject, re.IGNORECASE) and not msg.get("In-Reply-To") and not msg.get("References"):
+    if (re.match(r"\s*re\s*:", rep.subject, re.IGNORECASE) and not msg.get("In-Reply-To") and not msg.get("References")
+            and not is_list):
         rep.flags.append(Flag("fake_reply", "medium", "Subject starts with 'Re:' but this is not a reply to any of your emails"))
 
     return rep

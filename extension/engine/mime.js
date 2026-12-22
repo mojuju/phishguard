@@ -208,6 +208,11 @@
   const domainOf = (a) => (a.includes("@") ? a.split("@").pop().toLowerCase().replace(/>+$/, "").trim() : "");
   const sameOrg = (d1, d2) => !d1 || !d2 || R.orgLabel(d1) === R.orgLabel(d2);
 
+  function isMailingList(msg) {
+    const precedence = msg.get("precedence").trim().toLowerCase();
+    return !!(msg.get("list-id") || msg.get("list-unsubscribe") || msg.get("list-post") || precedence === "list" || precedence === "bulk");
+  }
+
   // ---------- headers.analyze ----------
   function analyzeHeaders(msg) {
     const [name, address] = parseAddr(msg.get("from"));
@@ -230,12 +235,16 @@
     }
     if (Object.keys(auth).length && ["spf", "dkim", "dmarc"].every((m) => [undefined, "none", "neutral"].includes(auth[m])))
       rep.flags.push(R.flag("no_authentication", "low", "No SPF, DKIM or DMARC pass found for the sender"));
+    const isList = isMailingList(msg);     // mailing lists / newsletters set their own Reply-To and bounce address
     for (const addr of replyTo.split(",").map((a) => a.trim()).filter(Boolean))
-      if (!sameOrg(fromDom, domainOf(addr))) rep.flags.push(R.flag("reply_to_mismatch", "high", `Replies go to ${addr}, not to the sender ${address}`));
-    if (returnPath && !sameOrg(fromDom, domainOf(returnPath)))
+      if (!sameOrg(fromDom, domainOf(addr)) && !isList) {
+        const freeReply = R.FREE_MAIL.has(domainOf(addr)) && !R.FREE_MAIL.has(fromDom);
+        rep.flags.push(R.flag("reply_to_mismatch", freeReply ? "high" : "medium", `Replies go to ${addr}, not to the sender ${address}`));
+      }
+    if (returnPath && !sameOrg(fromDom, domainOf(returnPath)) && !isList)
       rep.flags.push(R.flag("return_path_mismatch", "medium", `Bounce address ${returnPath} is on a different domain than ${address}`));
     rep.flags.push(...R.checkSender(name, address, { strict: true }));
-    if (/^\s*re\s*:/i.test(rep.subject) && !msg.get("in-reply-to") && !msg.get("references"))
+    if (/^\s*re\s*:/i.test(rep.subject) && !msg.get("in-reply-to") && !msg.get("references") && !isList)
       rep.flags.push(R.flag("fake_reply", "medium", "Subject starts with 'Re:' but this is not a reply to any of your emails"));
     return rep;
   }

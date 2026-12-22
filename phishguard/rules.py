@@ -15,10 +15,19 @@ URGENCY_TERMS = (
     "urgent", "immediately", "act now", "within 24 hours", "account suspended",
     "account locked", "verify your account", "confirm your", "unusual activity",
     "final notice", "limited time",
+    # the same warning signs in Portuguese, Spanish, German, French, Dutch and Arabic
+    "urgente", "imediatamente", "verifique sua", "sua conta foi", "bloqueada", "suspensa", "verifique su",
+    "su cuenta ha sido", "suspendida", "dringend", "sofort", "bestätigen sie", "ihr konto wurde", "gesperrt",
+    "aktualisieren sie", "immédiatement", "votre compte a été", "suspendu", "vérifiez votre", "onmiddellijk",
+    "uw account is", "geblokkeerd", "bevestig uw", "عاجل", "فورا", "فوراً", "تم تعليق حسابك",
+    "تحقق من حسابك", "تأكيد حسابك",
 )
 CREDENTIAL_TERMS = (
     "password", "login", "log in", "sign in", "ssn", "social security",
     "bank account", "credit card", "pin",
+    "senha", "acesse sua conta", "contraseña", "inicie sesión", "passwort", "kennwort", "zugangsdaten",
+    "mot de passe", "connectez-vous", "identifiants", "wachtwoord", "inloggen", "كلمة المرور", "كلمة السر",
+    "تسجيل الدخول",
 )
 REWARD_TERMS = ("winner", "you have won", "prize", "lottery", "free gift", "claim your")
 
@@ -49,13 +58,16 @@ FEE_TERMS = (
     "send the fee", "pay the fee", "small fee", "administration fee",
 )
 CRYPTO_TERMS = ("bitcoin", "btc", "crypto", "cryptocurrency", "usdt", "ethereum", "eth wallet", "wallet")
-DOUBLING_TERMS = ("double", "doubled", "receive double", "guaranteed returns", "guaranteed profit", "2x your",
+DOUBLING_TERMS = ("double your", "receive double", "doubled within", "get double", "guaranteed returns", "guaranteed profit", "2x your",
                   "multiply your", "risk-free profit")
 SENSITIVE_TERMS = ("passport number", "passport copy", "cvv", "card number", "full card details", "bank account number",
                    "pin code", "national id number")
 SEND_TERMS = ("send", "reply with", "provide", "email us")
 WARNING_TERMS = ("never share", "never send", "do not share", "don't share", "do not send", "don't send",
                  "will never ask", "never ask")
+
+# Invisible characters inside words (U\u200bpgra\u200bded) hide scam words from filters.
+HIDDEN_CHARS_RE = re.compile(r"[^\W\d_][\u200b-\u200d\u2060\ufeff\u034f\U000e0000-\U000e01ef]+[^\W\d_]")
 
 # Callback scams: no link, just "call this number to cancel the charge".
 PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d{1,4}\)?(?:[ .-]?\(?\d{2,4}\)?){2,4}(?![\w/])")
@@ -96,6 +108,7 @@ GENUINE_ORGS = {
     "microsoftonline", "office365", "sharepoint", "onedrive", "windows", "azure", "msn", "bing", "skype",
     "googleusercontent", "googleapis", "gstatic", "googlemail", "youtube", "doubleclick",
     "licdn", "fbcdn", "amazonaws", "cloudfront", "awstrack", "paypalobjects", "icloud-content",
+    "facebookmail", "amazonses", "microsoftstoreemail", "paypal-communication", "linkedinmail", "applemusic",
 }
 BRAND_NAMES = {"paypal": "PayPal", "qnb": "QNB", "dhl": "DHL", "linkedin": "LinkedIn", "whatsapp": "WhatsApp",
                "icloud": "iCloud", "office365": "Office 365", "fedex": "FedEx"}
@@ -159,10 +172,13 @@ def lookalike_brand(host: str) -> str | None:
         return None                                       # a genuine domain
     plain = org.translate(LEET)
     tokens = {t.translate(LEET) for t in re.split(r"[.-]", host.lower()) if t}
+    org_tokens = {t.translate(LEET) for t in org.split("-") if t}
     for brand in BRANDS:
-        for tok in tokens:
-            if tok == brand or (len(brand) >= 5 and tok.startswith(brand)):
-                return brand                              # paypal-secure.com, qnb-verify.com, paypalsecure.com
+        if brand in tokens:
+            return brand                                  # paypal-secure.com, paypal.evil.com, qnb-verify.com
+        if len(brand) >= 5 and any(t.startswith(brand) for t in org_tokens):
+            return brand                                  # paypalsecure.com (a longer word only counts in the domain
+                                                          # itself: applecore.lockergnome.com is not Apple)
         if len(brand) >= 5 and _edit_distance(plain, brand) <= 1:
             return brand                                  # one letter off: paypai.com, micros0ft.com
     return None
@@ -233,10 +249,13 @@ def analyze(text: str) -> list[Flag]:
     flags.extend(check_ceo_fraud(text))
     flags.extend(check_money_scams(text))
     flags.extend(check_other_scams(text))
+    if len(HIDDEN_CHARS_RE.findall(text)) >= 3:
+        flags.append(Flag("hidden_characters", "high", "Invisible characters are hidden inside words, a trick to slip "
+                          "scam words past spam filters"))
 
     files = sorted({m.group(0) for m in FILE_RE.finditer(text)})
     if files:
-        flags.append(Flag("risky_attachment", "high", "Risky file type mentioned: " + ", ".join(files)))
+        flags.append(Flag("risky_attachment", "medium", "Risky file type mentioned: " + ", ".join(files)))
 
     return flags
 
@@ -261,6 +280,19 @@ def check_ceo_fraud(text: str) -> list[Flag]:
     return [Flag("payment_request", "medium", "Asks for a payment or gift cards: " + ", ".join(payment))]
 
 
+def _near(text: str, terms, others, window: int = 80) -> list[str]:
+    """Terms that appear within `window` characters of one of `others` (e.g. "send" near "card number")."""
+    low = text.lower()
+    near = []
+    for t in terms:
+        for m in re.finditer(r"\b" + re.escape(t) + r"\b", low):
+            ctx = low[max(0, m.start() - window): m.end() + window]
+            if any(re.search(r"\b" + re.escape(o) + r"\b", ctx) for o in others):
+                near.append(t)
+                break
+    return near
+
+
 def check_money_scams(text: str) -> list[Flag]:
     """Scams that ask for money or data directly, with no fake link to catch."""
     flags = []
@@ -273,8 +305,7 @@ def check_money_scams(text: str) -> list[Flag]:
     if (coin := _find_terms(text, CRYPTO_TERMS)) and (double := _find_terms(text, DOUBLING_TERMS)):
         flags.append(Flag("crypto_scam", "high", "Crypto 'doubling' or guaranteed-profit offer: "
                           + ", ".join(coin + double)))
-    if ((data := _find_terms(text, SENSITIVE_TERMS)) and _find_terms(text, SEND_TERMS)
-            and not _find_terms(text, WARNING_TERMS)):
+    if (data := _near(text, SENSITIVE_TERMS, SEND_TERMS)) and not _find_terms(text, WARNING_TERMS):
         flags.append(Flag("sensitive_data_request", "high", "Asks you to send private details: " + ", ".join(data)))
     return flags
 

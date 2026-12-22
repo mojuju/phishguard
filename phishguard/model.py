@@ -194,7 +194,8 @@ def _link_intel(text: str, max_links: int = 4) -> list[rules.Flag]:
 STRONG_EVIDENCE = {"lookalike_domain", "punycode_domain", "obfuscated_link", "ip_address_link", "display_name_spoof",
                    "payment_diversion", "advance_fee", "crypto_scam", "callback_scam", "sensitive_data_request",
                    "oauth_consent", "qr_code_link", "html_attachment", "double_extension", "rtlo_filename",
-                   "disguised_executable", "executable_attachment", "archive_contains_program", "macro", "macro_document"}
+                   "disguised_executable", "executable_attachment", "archive_contains_program", "macro", "macro_document",
+                   "hidden_characters"}
 STRONG_FLOOR = 0.65            # Phishing. Other high flags (e.g. a Reply-To on another domain, common in newsletters)
                                # don't set a floor: on their own they are not proof.
 

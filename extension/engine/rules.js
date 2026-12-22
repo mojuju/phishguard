@@ -9,9 +9,18 @@
   const { wordRegex } = PG.text;
 
   const URGENCY_TERMS = ["urgent", "immediately", "act now", "within 24 hours", "account suspended",
-    "account locked", "verify your account", "confirm your", "unusual activity", "final notice", "limited time"];
+    "account locked", "verify your account", "confirm your", "unusual activity", "final notice", "limited time", 
+    // Portuguese, Spanish, German, French, Dutch, Arabic
+    "urgente", "imediatamente", "verifique sua", "sua conta foi", "bloqueada", "suspensa", "verifique su",
+    "su cuenta ha sido", "suspendida", "dringend", "sofort", "bestätigen sie", "ihr konto wurde", "gesperrt",
+    "aktualisieren sie", "immédiatement", "votre compte a été", "suspendu", "vérifiez votre", "onmiddellijk",
+    "uw account is", "geblokkeerd", "bevestig uw", "عاجل", "فورا", "فوراً", "تم تعليق حسابك",
+    "تحقق من حسابك", "تأكيد حسابك"];
   const CREDENTIAL_TERMS = ["password", "login", "log in", "sign in", "ssn", "social security",
-    "bank account", "credit card", "pin"];
+    "bank account", "credit card", "pin", 
+    "senha", "acesse sua conta", "contraseña", "inicie sesión", "passwort", "kennwort", "zugangsdaten",
+    "mot de passe", "connectez-vous", "identifiants", "wachtwoord", "inloggen", "كلمة المرور", "كلمة السر",
+    "تسجيل الدخول"];
   const REWARD_TERMS = ["winner", "you have won", "prize", "lottery", "free gift", "claim your"];
   const PAYMENT_TERMS = ["gift card", "gift cards", "itunes card", "google play card", "steam card", "send me the codes",
     "scratch the back", "wire transfer", "bank transfer", "transfer the funds", "transfer funds",
@@ -31,7 +40,8 @@
   };
   const GENUINE_ORGS = new Set(["microsoftonline", "office365", "sharepoint", "onedrive", "windows", "azure", "msn", "bing",
     "skype", "googleusercontent", "googleapis", "gstatic", "googlemail", "youtube", "doubleclick",
-    "licdn", "fbcdn", "amazonaws", "cloudfront", "awstrack", "paypalobjects", "icloud-content"]);
+    "licdn", "fbcdn", "amazonaws", "cloudfront", "awstrack", "paypalobjects", "icloud-content",
+    "facebookmail", "amazonses", "microsoftstoreemail", "paypal-communication", "linkedinmail", "applemusic"]);
   const BRAND_NAMES = { paypal: "PayPal", qnb: "QNB", dhl: "DHL", linkedin: "LinkedIn", whatsapp: "WhatsApp",
     icloud: "iCloud", office365: "Office 365", fedex: "FedEx" };
   const LEET = { 0: "o", 1: "l", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a" };
@@ -75,7 +85,7 @@
     payment_diversion: "Bank-detail change", advance_fee: "Pay-first prize", crypto_scam: "Crypto scam",
     sensitive_data_request: "Asks for private details", callback_scam: "Call-this-number scam", extortion: "Extortion threat",
     fake_share: "Fake file share", qr_lure: "QR code", oauth_consent: "App permission request", fake_reply: "Fake reply",
-    image_only: "Picture-only email", qr_code_link: "Link hidden in QR code",
+    image_only: "Picture-only email", hidden_characters: "Hidden characters", sender_lookalike: "Look-alike sender", qr_code_link: "Link hidden in QR code",
     risky_attachment: "Risky attachment", display_name_spoof: "Display-name spoofing",
     freemail_impersonation: "Free-mail impersonation", ceo_fraud: "CEO fraud", payment_request: "Payment request",
     lookalike_domain: "Look-alike link", rtlo_filename: "Disguised file name", double_extension: "Double extension",
@@ -151,8 +161,10 @@
     if (GENUINE_ORGS.has(org) || Object.values(BRANDS).some((real) => real.includes(org))) return null;
     const plain = leet(org);
     const tokens = new Set(host.toLowerCase().split(/[.-]/).filter(Boolean).map(leet));
+    const orgTokens = org.split("-").filter(Boolean).map(leet);
     for (const brand of Object.keys(BRANDS)) {
-      for (const tok of tokens) if (tok === brand || (brand.length >= 5 && tok.startsWith(brand))) return brand;
+      if (tokens.has(brand)) return brand;
+      if (brand.length >= 5 && orgTokens.some((t) => t.startsWith(brand))) return brand;   // a longer word only counts in the domain itself
       if (brand.length >= 5 && editDistance(plain, brand) <= 1) return brand;
     }
     return null;
@@ -216,7 +228,7 @@
   const FEE_TERMS = ["processing fee", "release fee", "clearance fee", "transfer fee", "handling fee", "delivery fee for your prize",
     "send the fee", "pay the fee", "small fee", "administration fee"];
   const CRYPTO_TERMS = ["bitcoin", "btc", "crypto", "cryptocurrency", "usdt", "ethereum", "eth wallet", "wallet"];
-  const DOUBLING_TERMS = ["double", "doubled", "receive double", "guaranteed returns", "guaranteed profit", "2x your",
+  const DOUBLING_TERMS = ["double your", "receive double", "doubled within", "get double", "guaranteed returns", "guaranteed profit", "2x your",
     "multiply your", "risk-free profit"];
   const SENSITIVE_TERMS = ["passport number", "passport copy", "cvv", "card number", "full card details", "bank account number",
     "pin code", "national id number"];
@@ -245,6 +257,8 @@
   const OAUTH_SCOPE_RE = /scope=[^&#]*(mail\.|files\.|contacts\.|offline_access|mail\.google\.com|auth\/gmail|auth\/drive|user\.readwrite)/i;
   const OAUTH_RE = /\/oauth2?\/(v2\.0\/)?authori[sz]e|\/o\/oauth2\//i;
 
+  const HIDDEN_CHARS_RE = /\p{L}[\u200B-\u200D\u2060\uFEFF\u034F\u{E0000}-\u{E01EF}]+\p{L}/gu;
+
   function checkOtherScams(text) {
     const flags = [];
     let a;
@@ -270,6 +284,21 @@
     return flags;
   }
 
+  // Terms that appear within `win` characters of one of `others` (e.g. "send" near "card number"). Same as rules._near.
+  function near(text, terms, others, win = 80) {
+    const low = String(text).toLowerCase();
+    const out = [];
+    for (const t of terms) {
+      const re = new RegExp(wordRegex(t).source, "gu");
+      let m;
+      while ((m = re.exec(low))) {
+        const ctx = low.slice(Math.max(0, m.index - win), m.index + m[0].length + win);
+        if (others.some((o) => wordRegex(o).test(ctx))) { out.push(t); break; }
+      }
+    }
+    return out;
+  }
+
   function checkMoneyScams(text) {
     const flags = [];
     let a, b;
@@ -280,7 +309,7 @@
       flags.push(flag("advance_fee", "high", "Promises a prize but asks you to pay first: " + [...a, ...b].join(", ")));
     if ((a = findTerms(text, CRYPTO_TERMS)).length && (b = findTerms(text, DOUBLING_TERMS)).length)
       flags.push(flag("crypto_scam", "high", "Crypto 'doubling' or guaranteed-profit offer: " + [...a, ...b].join(", ")));
-    if ((a = findTerms(text, SENSITIVE_TERMS)).length && findTerms(text, SEND_TERMS).length && !findTerms(text, WARNING_TERMS).length)
+    if ((a = near(text, SENSITIVE_TERMS, SEND_TERMS)).length && !findTerms(text, WARNING_TERMS).length)
       flags.push(flag("sensitive_data_request", "high", "Asks you to send private details: " + a.join(", ")));
     return flags;
   }
@@ -295,8 +324,10 @@
     flags.push(...checkCeoFraud(text));
     flags.push(...checkMoneyScams(text));
     flags.push(...checkOtherScams(text));
+    if ((String(text).match(HIDDEN_CHARS_RE) || []).length >= 3)
+      flags.push(flag("hidden_characters", "high", "Invisible characters are hidden inside words, a trick to slip scam words past spam filters"));
     const files = [...new Set([...String(text).matchAll(FILE_RE)].map((m) => m[0]))].sort();
-    if (files.length) flags.push(flag("risky_attachment", "high", "Risky file type mentioned: " + files.join(", ")));
+    if (files.length) flags.push(flag("risky_attachment", "medium", "Risky file type mentioned: " + files.join(", ")));
     return flags;
   }
 
@@ -318,8 +349,11 @@
         break;
       }
     }
+    const imitated = fromDom ? lookalikeBrand(fromDom) : null;     // the sender's own domain imitates a brand
+    if (imitated) flags.push(flag("sender_lookalike", "high", `The sender's domain ${fromDom} imitates ${imitated.charAt(0).toUpperCase() + imitated.slice(1)}`));
     const hidden = name.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) || [];
-    if (hidden.some((h) => h.toLowerCase() !== address.toLowerCase()))
+    const hiddenDom = (h) => h.split("@").pop().toLowerCase();
+    if (hidden.some((h) => h.toLowerCase() !== address.toLowerCase() && !(!fromDom || orgLabel(fromDom) === orgLabel(hiddenDom(h)))))
       flags.push(flag("display_name_spoof", "high", `Sender name shows ${hidden[0]} but the real address is ${address}`));
     if (FREE_MAIL.has(fromDom) && ROLE_WORDS.some((w) => lowName.includes(w)))
       flags.push(flag("freemail_impersonation", "medium", `'${name}' sounds official but uses a free ${fromDom} account`));
@@ -351,7 +385,7 @@
   const sortFlags = (flags) => flags.slice().sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
 
   PG.rules = {
-    BRANDS, GENUINE_ORGS, IP_HOST_RE, SECOND_LEVEL, RULE_NAMES, flag, brandName, parseUrl, orgLabel, registrableDomain,
+    BRANDS, GENUINE_ORGS, FREE_MAIL, IP_HOST_RE, SECOND_LEVEL, RULE_NAMES, flag, brandName, parseUrl, orgLabel, registrableDomain,
     lookalikeBrand, extractUrls, findTerms, checkUrl, unwrapRedirect, checkCeoFraud, analyzeText, checkSender,
     checkAttachmentName, ruleScore, sortFlags,
   };

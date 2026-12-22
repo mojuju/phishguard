@@ -19,7 +19,8 @@
   const STRONG_EVIDENCE = new Set(["lookalike_domain", "punycode_domain", "obfuscated_link", "ip_address_link", "display_name_spoof",
     "payment_diversion", "advance_fee", "crypto_scam", "callback_scam", "sensitive_data_request",
     "oauth_consent", "qr_code_link", "html_attachment", "double_extension", "rtlo_filename",
-    "disguised_executable", "executable_attachment", "archive_contains_program", "macro", "macro_document"]);
+    "disguised_executable", "executable_attachment", "archive_contains_program", "macro", "macro_document",
+    "hidden_characters"]);
   const STRONG_FLOOR = 0.65;   // other high flags (e.g. Reply-To on another domain) are not proof on their own
   function evidenceFloor(score, flags) {
     return flags.some((f) => (f.severity === "high" || f.severity === "critical") && STRONG_EVIDENCE.has(f.rule))
