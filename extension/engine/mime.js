@@ -90,9 +90,9 @@
 
   function makePart(raw) {
     const text = raw.replace(/\r\n/g, "\n");
-    const split = text.search(/\n\n/);
-    const headBlock = split >= 0 ? text.slice(0, split) : text;
-    const body = split >= 0 ? text.slice(split + 2) : "";
+    const m = /\n[ \t]*\n/.exec(text);              // a blank line (even with stray spaces) ends the headers
+    const headBlock = m ? text.slice(0, m.index) : text;
+    const body = m ? text.slice(m.index + m[0].length) : "";
     const headers = parseHeaders(headBlock);
     const get = (n) => { const h = headers.find(([k]) => k === n); return h ? h[1] : ""; };
     const ctype = get("content-type");

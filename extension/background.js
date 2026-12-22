@@ -105,8 +105,8 @@ async function senderAge(domain) {
 
 // Reads a QR code from a picture in an email (jsQR, runs locally). Returns the text inside, or null.
 const MAX_QR_BYTES = 3 * 1024 * 1024;
-async function readQr(bytes, type) {
-  const diag = { t: Date.now(), type, size: bytes ? bytes.length : 0, jsqr: !!self.jsQR, canvas: !!self.OffscreenCanvas };
+async function readQr(bytes, type, info = {}) {
+  const diag = { t: Date.now(), type, size: bytes ? bytes.length : 0, jsqr: !!self.jsQR, canvas: !!self.OffscreenCanvas, ...info };
   try {
     const out = await decodeQr(bytes, type, diag);
     diag.result = out ? "found: " + String(out).slice(0, 60) : "no QR code found";

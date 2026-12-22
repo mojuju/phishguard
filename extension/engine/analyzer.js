@@ -155,7 +155,9 @@
     if (options.readQr && (imageOnly || flags.some((f) => f.rule === "qr_lure"))) {
       for (const part of images.slice(0, 3)) {
         let link = null;
-        try { link = await options.readQr(M.payloadBytes(part), part.type); } catch (e) { link = null; }
+        const info = { subject: hdr.subject, cte: part.get("content-transfer-encoding"), bodyChars: (part.body || "").length,
+          start: (part.body || "").trim().slice(0, 24), parts: images.length };
+        try { link = await options.readQr(M.payloadBytes(part), part.type, info); } catch (e) { link = null; }
         if (!link) continue;
         const isUrl = /^https?:\/\//i.test(link);
         const host = isUrl ? R.parseUrl(R.unwrapRedirect(link)).host : "";
