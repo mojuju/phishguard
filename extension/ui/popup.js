@@ -109,5 +109,9 @@ chrome.storage.local.get({ gmailDiag: null }, ({ gmailDiag: d }) => {
   if (!d.working && d.tries && d.tries.length) lines.push(...d.tries.slice(-4));
   if (d.sample) lines.push(`Last original: ${d.sample.length.toLocaleString()} chars \u00B7 authentication results: ${d.sample.auth ? "yes" : "no"} \u00B7 Gmail-wrapped links: ${d.sample.wrapped ? "yes" : "no"}`,
     "Headers: " + d.sample.headers.join(", "));
-  box.replaceChildren(...lines.flatMap((l, i) => (i ? [document.createElement("br"), l] : [l])));
+  chrome.storage.local.get({ qrDiag: null }, ({ qrDiag: q }) => {
+    if (q) lines.push(`Last QR check: ${q.type || "?"}, ${q.size} bytes${q.pixels ? ", " + q.pixels : ""} \u00B7 reader ${q.jsqr ? "loaded" : "missing"} \u00B7 canvas ${q.canvas ? "ok" : "missing"} \u00B7 ${q.result}`);
+    else lines.push("Last QR check: none yet");
+    box.replaceChildren(...lines.flatMap((l, i) => (i ? [document.createElement("br"), l] : [l])));
+  });
 });

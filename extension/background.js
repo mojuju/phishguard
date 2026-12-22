@@ -106,6 +106,20 @@ async function senderAge(domain) {
 // Reads a QR code from a picture in an email (jsQR, runs locally). Returns the text inside, or null.
 const MAX_QR_BYTES = 3 * 1024 * 1024;
 async function readQr(bytes, type) {
+  const diag = { t: Date.now(), type, size: bytes ? bytes.length : 0, jsqr: !!self.jsQR, canvas: !!self.OffscreenCanvas };
+  try {
+    const out = await decodeQr(bytes, type, diag);
+    diag.result = out ? "found: " + String(out).slice(0, 60) : "no QR code found";
+    return out;
+  } catch (e) {
+    diag.result = "error: " + (e && e.message || e);
+    throw e;
+  } finally {
+    chrome.storage.local.set({ qrDiag: diag });
+  }
+}
+
+async function decodeQr(bytes, type, diag) {
   if (!self.jsQR || !self.OffscreenCanvas || !bytes || bytes.length > MAX_QR_BYTES) return null;
   const bmp = await createImageBitmap(new Blob([bytes], { type: type || "image/png" }));
   const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
@@ -115,6 +129,7 @@ async function readQr(bytes, type) {
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);    // transparent PNGs: QR on white
   ctx.drawImage(bmp, 0, 0, w, h);
   bmp.close();
+  diag.pixels = `${w}x${h}`;
   const code = self.jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "attemptBoth" });
   return code && code.data ? code.data : null;
 }
