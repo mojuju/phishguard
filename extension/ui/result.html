@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard result</title>
+<link rel="icon" href="../icons/icon48.png">
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { background: #f3f6fc; }
+  .card { max-width: 640px; margin: 32px auto; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 40px rgba(11,31,75,.12); }
+  .pane { padding: 6px 24px 18px; font-size: 14px; }
+  .what { margin: 14px 24px 0; font-size: 12px; color: #5a6785; }
+  .what pre { white-space: pre-wrap; word-break: break-word; background: #f3f6fc; border-radius: 10px; padding: 10px 12px; max-height: 140px; overflow: auto; font-family: Consolas, monospace; font-size: 12px; color: #33415c; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head"><span class="brandmark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke-linecap="round"/></svg></span><b>PhishGuard result</b></div>
+    <div class="what" id="what"></div>
+    <div class="pane" id="result"></div>
+  </div>
+<script src="ui.js"></script>
+<script src="result.js"></script>
+</body>
+</html>

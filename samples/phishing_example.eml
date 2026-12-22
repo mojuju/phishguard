@@ -1,0 +1,27 @@
+Return-Path: <bounce@mailer-x83k.ru>
+Received: from mailer-x83k.ru (unknown [185.234.10.7])
+	by mx.example.com with ESMTP id 4f1a2b3c
+	for <employee@example.com>; Mon, 16 Nov 2026 08:14:02 +0300
+Authentication-Results: mx.example.com;
+	spf=fail smtp.mailfrom=mailer-x83k.ru;
+	dkim=none;
+	dmarc=fail header.from=paypal.com
+From: "PayPal Security" <service@paypal-account-verify.com>
+Reply-To: helpdesk.verify2026@gmail.com
+To: employee@example.com
+Subject: Action required: your account has been limited
+Date: Mon, 16 Nov 2026 08:14:00 +0300
+Message-ID: <a1b2c3@mailer-x83k.ru>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Dear customer,
+
+We detected unusual activity and your account has been limited.
+Verify your account immediately to avoid permanent suspension:
+
+http://185.234.10.7/paypal/login
+
+You must confirm your password and card details within 24 hours.
+
+PayPal Security Team

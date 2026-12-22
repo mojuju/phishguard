@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome to PhishGuard</title>
+<link rel="icon" href="../icons/icon48.png">
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { background: #f3f6fc; }
+  .hero { background: #0b1a3a; color: #fff; padding: 48px 24px 40px; }
+  .hero div, main { max-width: 760px; margin: 0 auto; }
+  .hero img { width: 56px; height: 56px; }
+  .hero h1 { font-size: 30px; margin: 14px 0 8px; }
+  .hero p { font-size: 16px; color: #c9d6f5; margin: 0; max-width: 560px; line-height: 1.5; }
+  main { padding: 28px 24px 48px; }
+  .card { background: #fff; border-radius: 14px; padding: 20px 24px; margin-bottom: 16px; box-shadow: 0 4px 18px rgba(11,31,75,.06); }
+  .card h2 { font-size: 18px; margin: 0 0 10px; color: #101828; }
+  .card p, .card li { font-size: 14.5px; line-height: 1.6; }
+  ol.steps { padding-left: 20px; margin: 0; }
+  .model { display: inline-block; margin-top: 16px; }
+</style>
+</head>
+<body>
+  <header class="hero"><div>
+    <img src="../icons/icon128.png" alt="">
+    <h1>PhishGuard is on</h1>
+    <p>An AI model and the checks a security analyst would run, built into your browser. It warns you about phishing emails before you click.</p>
+    <div class="model" id="modelInfo"></div>
+  </div></header>
+  <main>
+    <section class="card">
+      <h2>Try it</h2>
+      <ol class="steps">
+        <li>Open Gmail, Outlook or Yahoo Mail in this browser (refresh it if it was already open).</li>
+        <li>Risky emails in your inbox get a <b>⛔ Phishing</b> or <b>⚠️ Suspicious</b> badge.</li>
+        <li>Open an email: PhishGuard checks the full text, the real link targets, the sender and attachment names. Phishing emails open the warning panel by themselves.</li>
+        <li>Anywhere else, right-click a link or selected text, or paste a message into the PhishGuard button in your toolbar.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>How it decides</h2>
+      <p><b>AI model:</b> a Naive Bayes classifier trained on 17,521 real emails learns which words and phrases appear in phishing.
+        <b>Security rules:</b> look-alike domains (paypa1.com), links to raw IP addresses, URL shorteners, fake sender names,
+        CEO-fraud patterns, disguised attachments (invoice.pdf.exe) and brand-new domains.
+        The risk score is 75% AI and 25% rules, and any critical sign overrides it.</p>
+    </section>
+    <section class="card" id="privacy">
+      <h2>Privacy</h2>
+      <ul>
+        <li>Your emails are checked inside your browser. PhishGuard has no server and doesn't store, log or send your emails anywhere.</li>
+        <li>To check how old a link's website is, only the domain name (for example <code>example.com</code>) is sent to <code>rdap.org</code>. You can turn this off in Settings.</li>
+        <li>VirusTotal and Google Safe Browsing are used only if you add your own API key. Then the link being checked is sent to that service.</li>
+        <li>PhishGuard reads the email you have open. It never changes, moves or deletes anything in your mailbox.</li>
+      </ul>
+    </section>
+  </main>
+<script src="ui.js"></script>
+<script src="welcome.js"></script>
+</body>
+</html>

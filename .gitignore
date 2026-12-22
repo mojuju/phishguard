@@ -13,3 +13,10 @@ venv/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Private OAuth client secrets
+config/*.json
+
+# Your own trained model for the extension (exported with tools/export_model.py)
+extension/model/model.json
+dist/

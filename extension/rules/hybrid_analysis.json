@@ -1,0 +1,11 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [{ "header": "user-agent", "operation": "set", "value": "Falcon Sandbox" }]
+    },
+    "condition": { "urlFilter": "||www.hybrid-analysis.com/api/v2/", "resourceTypes": ["xmlhttprequest", "other"] }
+  }
+]

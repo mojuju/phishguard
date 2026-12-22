@@ -54,6 +54,11 @@ def main() -> None:
     (reports / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     (reports / "confusion_matrix.svg").write_text(metrics.confusion_matrix_svg(result), encoding="utf-8")
 
+    temp = model.fit_temperature(X_test, y_test)
+    result["temperature"] = round(temp, 3)
+    print(f"\nCalibrated confidence (temperature scaling): T = {temp:.1f}")
+    (reports / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+
     model.save(args.out)
     print(f"\nSaved model  -> {args.out}")
     print(f"Saved report -> {reports / 'metrics.json'}, {reports / 'confusion_matrix.svg'}")

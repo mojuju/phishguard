@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard</title>
+<link rel="stylesheet" href="ui.css">
+<style> body { width: 400px; } </style>
+</head>
+<body>
+  <div class="head"><span class="brandmark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke-linecap="round"/></svg></span><b>PhishGuard</b>
+    <span id="status" class="status"><span class="dot"></span><span id="statusText">Loading…</span></span></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-email" aria-selected="true" aria-controls="pane-email" data-tab="email">Scan text</button>
+    <button role="tab" id="tab-url" aria-selected="false" aria-controls="pane-url" data-tab="url">Check link</button>
+    <button role="tab" id="tab-file" aria-selected="false" aria-controls="pane-file" data-tab="file">Scan file</button>
+    <button role="tab" id="tab-settings" aria-selected="false" aria-controls="pane-settings" data-tab="settings">Settings</button>
+  </div>
+
+  <div class="pane" id="pane-email" role="tabpanel" data-pane="email">
+    <textarea id="emailText" aria-label="Email or message to scan"
+      placeholder="Paste an email or any message (SMS, WhatsApp, LinkedIn…). You can include the From: and Subject: lines."></textarea>
+    <button class="go" id="scanEmail">Scan this text</button>
+    <div id="emailResult" aria-live="polite"></div>
+  </div>
+
+  <div class="pane" id="pane-url" role="tabpanel" data-pane="url" hidden>
+    <input type="text" id="urlText" aria-label="Link to check" placeholder="Paste a link, e.g. paypa1-login.xyz" spellcheck="false">
+    <button class="go" id="checkUrl">Check this link</button>
+    <button class="go secondary" id="checkTab">Check the website I'm on</button>
+    <div id="urlResult" aria-live="polite"></div>
+  </div>
+
+  <div class="pane" id="pane-file" role="tabpanel" data-pane="file" hidden>
+    <label class="drop" id="drop" tabindex="0">
+      <input type="file" id="fileInput" hidden>
+      <b>Drop a file here, or click to choose</b>
+      <span>Checked inside your browser without opening it. Up to 25 MB.</span>
+    </label>
+    <div id="fileResult" aria-live="polite"></div>
+  </div>
+
+  <div class="pane" id="pane-settings" role="tabpanel" data-pane="settings" hidden>
+    <div class="model" id="modelInfo"></div>
+    <h4>In your mailbox</h4>
+    <div class="diag" id="diag"></div>
+    <label class="auto"><input type="checkbox" data-setting="inboxBadges"><span><b>Mark risky emails in the inbox</b><br>In Gmail, every email in the list gets a full check of its original (sender authentication, text, links, attachments). A Phishing badge always needs hard evidence, never the AI alone.</span></label>
+    <label class="auto"><input type="checkbox" data-setting="showSafeBadges"><span><b>Mark safe emails too</b></span></label>
+    <label class="auto"><input type="checkbox" data-setting="autoScan"><span><b>Scan every email I open</b><br>Phishing emails open the warning panel by themselves.</span></label>
+    <label class="auto"><input type="checkbox" id="checkAttachments"><span><b>Check attachments when the original isn't available</b><br>Backup for Gmail: downloads attachments one by one. Chrome will ask you to allow access to Gmail.</span></label>
+    <h4>Link checks</h4>
+    <label class="auto"><input type="checkbox" data-setting="domainAge"><span><b>Check how old link websites are</b><br>Sends only the domain name (e.g. example.com) to rdap.org. New domains are a strong phishing sign.</span></label>
+    <details class="keys">
+      <summary>Threat-intelligence keys (optional)</summary>
+      <p class="hint">With your own free API key, links are also checked against these lists. The link is sent to that service.</p>
+      <label for="vtKey">VirusTotal API key</label>
+      <input type="text" id="vtKey" spellcheck="false" autocomplete="off">
+      <label for="gsbKey">Google Safe Browsing API key</label>
+      <input type="text" id="gsbKey" spellcheck="false" autocomplete="off">
+      <label for="haKey">Hybrid Analysis API key (cloud sandbox)</label>
+      <input type="text" id="haKey" spellcheck="false" autocomplete="off">
+      <button class="go" id="saveKeys">Save keys</button>
+      <div class="hint" id="keyMsg" aria-live="polite"></div>
+    </details>
+    <h4>Manual scan anywhere</h4>
+    <ul class="small-list">
+      <li>Select text on any website, right-click, <i>Scan selected text with PhishGuard</i>.</li>
+      <li>Right-click any link, <i>Check this link with PhishGuard</i>.</li>
+    </ul>
+    <p class="hint">Emails are checked inside your browser. PhishGuard has no server and never stores or sends your emails. <a href="welcome.html#privacy" target="_blank">How PhishGuard works &amp; privacy</a></p>
+  </div>
+<script src="ui.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "PhishGuard - Phishing Email Detector",
+  "short_name": "PhishGuard",
+  "version": "2.3.0",
+  "description": "AI phishing detector for Gmail, Outlook and Yahoo Mail. Flags risky emails in your inbox and checks links. Runs in your browser.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "ui/popup.html",
+    "default_title": "PhishGuard"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "activeTab",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "https://rdap.org/*"
+  ],
+  "optional_host_permissions": [
+    "https://www.virustotal.com/*",
+    "https://safebrowsing.googleapis.com/*",
+    "https://www.hybrid-analysis.com/*",
+    "https://mail.google.com/*",
+    "https://*.googleusercontent.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*",
+        "https://outlook.live.com/*",
+        "https://outlook.office.com/*",
+        "https://outlook.office365.com/*",
+        "https://mail.yahoo.com/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://mail.google.com/*"
+      ],
+      "js": [
+        "content/gmail-main.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ],
+  "minimum_chrome_version": "111",
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "hybrid_analysis",
+        "enabled": true,
+        "path": "rules/hybrid_analysis.json"
+      }
+    ]
+  }
+}

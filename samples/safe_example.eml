@@ -1,0 +1,23 @@
+Return-Path: <omar@company.example>
+Received: from mail.company.example (mail.company.example [203.0.113.5])
+	by mx.company.example with ESMTPS id 9z8y7x
+	for <sara@company.example>; Mon, 16 Nov 2026 09:02:11 +0300
+Authentication-Results: mx.company.example;
+	spf=pass smtp.mailfrom=company.example;
+	dkim=pass header.d=company.example;
+	dmarc=pass header.from=company.example
+From: Omar Khalid <omar@company.example>
+To: Sara <sara@company.example>
+Subject: Team meeting moved to Sunday
+Date: Mon, 16 Nov 2026 09:02:00 +0300
+Message-ID: <m-77@company.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hi Sara,
+
+Just a reminder that our team meeting is moved to Sunday at 11am.
+Please bring the updated project timeline and the budget numbers.
+
+Thanks,
+Omar

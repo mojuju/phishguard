@@ -4,167 +4,1318 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PhishGuard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232453d6'/%3E%3Cpath d='M12 4.5 6.5 6.6v4.2c0 3.5 2.3 6.6 5.5 7.7 3.2-1.1 5.5-4.2 5.5-7.7V6.6z' fill='none' stroke='white' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #f6f7f9; --card: #ffffff; --text: #111827; --muted: #6b7280; --line: #e5e7eb;
-    --accent: #1d4ed8; --red: #dc2626; --red-bg: #fef2f2; --amber: #d97706; --amber-bg: #fffbeb;
-    --green: #059669; --green-bg: #ecfdf5; --chip: #eef2ff;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f1115; --card: #171a21; --text: #e5e7eb; --muted: #9ca3af; --line: #2a2f3a;
-      --accent: #60a5fa; --red-bg: #2a1215; --amber-bg: #2a2010; --green-bg: #0f2a20; --chip: #1e2533; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
-  header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
-  header p { margin: 4px 0 24px; color: var(--muted); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-  textarea { width: 100%; min-height: 220px; resize: vertical; padding: 12px; border-radius: 8px;
-    border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 14px/1.5 Consolas, monospace; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-  button { border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 8px 14px;
-    border-radius: 8px; cursor: pointer; font: inherit; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; width: 100%; margin-top: 12px; font-weight: 600; }
-  button:disabled { opacity: .6; cursor: wait; }
-  .verdict { border-radius: 10px; padding: 14px 16px; font-size: 18px; font-weight: 600; margin-bottom: 16px; }
-  .Phishing { background: var(--red-bg); color: var(--red); }
-  .Suspicious { background: var(--amber-bg); color: var(--amber); }
-  .Safe { background: var(--green-bg); color: var(--green); }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 8px; }
-  .stat span { display: block; color: var(--muted); font-size: 13px; }
-  .stat b { font-size: 26px; }
-  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 4px; }
-  .bar i { display: block; height: 100%; background: var(--accent); }
-  h2 { font-size: 16px; margin: 20px 0 8px; }
-  ul { list-style: none; padding: 0; margin: 0; }
-  li { padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-  li:last-child { border-bottom: 0; }
-  .sev { display: inline-block; min-width: 64px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
-  .high { color: var(--red); } .medium { color: var(--amber); } .low { color: var(--muted); }
-  .chip { display: inline-block; background: var(--chip); border-radius: 6px; padding: 2px 8px; margin: 0 6px 6px 0; font-size: 13px; }
-  .muted { color: var(--muted); }
-  footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
-  @media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
+/* ======================================================================
+   PhishGuard console - design tokens
+   ====================================================================== */
+:root {
+  --navy: #0b1a3a; --navy-2: #14284f; --navy-3: #1d3466; --navy-text: #a9b8d9;
+  --royal: #2453d6; --royal-dark: #1b40ad; --royal-soft: #eaf0ff;
+  --ink: #101828; --body: #3d475c; --muted: #667085; --line: #e3e8f0; --line-2: #eef1f6;
+  --canvas: #f4f6fa; --surface: #fff;
+  --red: #c8322b; --red-soft: #fdeceb; --red-line: #f5c2bf;
+  --amber: #b06a00; --amber-soft: #fff4db; --amber-line: #f6dc9e;
+  --green: #18794e; --green-soft: #e6f4ec; --green-line: #b4dfc7;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+  --r-sm: 8px; --r: 12px; --r-lg: 16px;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --side: 248px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 15px/1.55 var(--font); color: var(--body); background: var(--canvas); }
+h1, h2, h3, h4 { color: var(--ink); margin: 0; letter-spacing: -0.012em; line-height: 1.25; }
+p { margin: 0 0 12px; }
+a { color: var(--royal); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; border-radius: 4px; }
+code, .mono { font-family: var(--mono); font-size: .9em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ======================================================================
+   App shell
+   ====================================================================== */
+.shell { display: grid; grid-template-columns: var(--side) 1fr; min-height: 100vh; background: linear-gradient(to right, var(--navy) var(--side), transparent var(--side)); }
+.side { background: var(--navy); color: var(--navy-text); position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 18px 14px; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 18px; text-decoration: none; padding: 4px 8px 20px; }
+.brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--royal); display: grid; place-items: center; flex: none; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-group { font-size: 12px; color: #7486ad; padding: 18px 10px 6px; }
+.nav a { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: var(--r-sm); color: var(--navy-text); text-decoration: none; font-weight: 600; font-size: 14.5px; }
+.nav a svg { flex: none; opacity: .85; }
+.nav a:hover { background: var(--navy-2); color: #fff; }
+.nav a[aria-current="page"] { background: var(--navy-3); color: #fff; box-shadow: inset 3px 0 0 #6f95ff; }
+.side-foot { margin-top: auto; padding: 14px 10px 4px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12.5px; line-height: 1.5; }
+.side-foot .row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; flex: none; }
+.dot.off { background: #f87171; }
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; z-index: 5; background: rgba(244,246,250,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 14px; padding: 14px 32px; }
+.topbar h1 { font-size: 19px; font-weight: 700; }
+.topbar .crumb { font-size: 13px; color: var(--muted); }
+.topbar .right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.local { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 5px 11px; }
+.menu-btn { display: none; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-sm); width: 38px; height: 38px; place-items: center; cursor: pointer; }
+.content { padding: 28px 32px 64px; width: 100%; max-width: 1240px; }
+.view-intro { max-width: 70ch; margin-bottom: 22px; color: var(--body); }
+
+/* ======================================================================
+   Building blocks
+   ====================================================================== */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.card-pad { padding: 22px 24px; }
+.card h2 { font-size: 17px; margin-bottom: 4px; }
+.card .lead { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: var(--r-sm); padding: 9px 16px; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; line-height: 1.2; white-space: nowrap; }
+.btn:hover { border-color: #c9d2e3; background: #fafbfd; }
+.btn.primary { background: var(--royal); border-color: var(--royal); color: #fff; }
+.btn.primary:hover { background: var(--royal-dark); border-color: var(--royal-dark); }
+.btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.small { padding: 6px 11px; font-size: 13px; }
+.btn.full { width: 100%; padding: 12px 16px; font-size: 15px; }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.error { color: var(--red); font-size: 14px; margin: 10px 0 0; min-height: 0; }
+.error:empty { display: none; }
+.help { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+textarea, input[type=text], input[type=email], input[type=password], select {
+  width: 100%; border: 1px solid #cfd6e4; border-radius: var(--r-sm); padding: 10px 12px; background: var(--surface); font-size: 14.5px; }
+textarea { min-height: 300px; resize: vertical; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
+textarea:focus, input:focus, select:focus { outline: none; border-color: var(--royal); box-shadow: 0 0 0 3px var(--royal-soft); }
+.field { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); margin: 14px 0 0; }
+.field input { margin-top: 6px; font-weight: 400; }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.badge.Phishing, .badge.Dangerous, .badge.Malicious { background: var(--red-soft); color: var(--red); }
+.badge.Suspicious { background: var(--amber-soft); color: var(--amber); }
+.badge.Safe, .badge.Clean { background: var(--green-soft); color: var(--green); }
+.badge em { font-style: normal; font-weight: 600; opacity: .8; }
+.chip { display: inline-block; background: var(--line-2); color: var(--ink); border-radius: 6px; padding: 2px 8px; font-size: 12.5px; margin: 0 6px 6px 0; font-family: var(--mono); }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; margin: 0 6px 4px 0; }
+.pill.pass { background: var(--green-soft); color: var(--green); } .pill.fail { background: var(--red-soft); color: var(--red); } .pill.none { background: var(--line-2); color: var(--muted); }
+
+/* ======================================================================
+   Tool layout: input on the left, verdict on the right
+   ====================================================================== */
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 20px; align-items: start; }
+.tool > .result-col { position: sticky; top: 84px; }
+.toolbar-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.empty { border: 1.5px dashed #cdd5e3; border-radius: var(--r-lg); padding: 44px 28px; text-align: center; color: var(--muted); background: rgba(255,255,255,.5); }
+.empty .icon { width: 52px; height: 52px; border-radius: 14px; background: var(--royal-soft); display: grid; place-items: center; margin: 0 auto 14px; }
+.empty h3 { font-size: 16px; margin-bottom: 6px; }
+.empty p { margin: 0 auto; max-width: 42ch; font-size: 14px; }
+
+/* verdict: score + risk meter (the one bold element) */
+.verdict { padding: 22px 24px 18px; border-bottom: 1px solid var(--line-2); }
+.v-top { display: flex; align-items: flex-start; gap: 18px; }
+.score { white-space: nowrap; font-size: 52px; font-weight: 800; line-height: .95; color: var(--ink); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.score small { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 2px; }
+.v-text h3 { font-size: 18px; margin: 6px 0 4px; }
+.v-text p { margin: 0; font-size: 14px; color: var(--body); }
+.meter { margin: 18px 0 0; position: relative; }
+.meter-track { display: grid; grid-template-columns: 35fr 25fr 40fr; gap: 3px; height: 10px; }
+.meter-track span { border-radius: 3px; opacity: .35; }
+.meter-track .z1 { background: var(--green); } .meter-track .z2 { background: #e0a100; } .meter-track .z3 { background: var(--red); }
+.meter[data-zone="Safe"] .z1, .meter[data-zone="Clean"] .z1, .meter[data-zone="Suspicious"] .z2, .meter[data-zone="Phishing"] .z3,
+.meter[data-zone="Dangerous"] .z3, .meter[data-zone="Malicious"] .z3 { opacity: 1; }
+.meter-mark { position: absolute; top: -5px; width: 4px; height: 20px; background: var(--ink); border-radius: 2px; transform: translateX(-50%); box-shadow: 0 0 0 2px #fff; transition: left .5s cubic-bezier(.2,.8,.2,1); }
+.meter-scale { display: grid; grid-template-columns: 35fr 25fr 40fr; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.meter-scale span:nth-child(2) { text-align: center; } .meter-scale span:nth-child(3) { text-align: right; }
+@media (prefers-reduced-motion: reduce) { .meter-mark { transition: none; } }
+
+.trust-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; background: var(--green-soft); color: var(--green); border-radius: var(--r); padding: 10px 12px; font-size: 13.5px; }
+.trust-note b { color: var(--green); }
+.trust-note svg { flex: none; margin-top: 2px; }
+.block { padding: 16px 24px; border-bottom: 1px solid var(--line-2); }
+.block:last-child { border-bottom: 0; }
+.block h4 { font-size: 14px; margin-bottom: 10px; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fact { background: var(--canvas); border-radius: var(--r-sm); padding: 10px 12px; font-size: 12.5px; color: var(--muted); }
+.fact b { display: block; font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.todo { border-radius: var(--r); padding: 14px 16px; border: 1px solid; }
+.todo.Phishing, .todo.Malicious, .todo.Dangerous { background: var(--red-soft); border-color: var(--red-line); }
+.todo.Suspicious { background: var(--amber-soft); border-color: var(--amber-line); }
+.todo.Safe, .todo.Clean { background: var(--green-soft); border-color: var(--green-line); }
+.todo h4 { margin-bottom: 6px; }
+.todo ol { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink); }
+.todo li { margin-bottom: 3px; }
+.happened details { border-top: 1px solid var(--line-2); padding: 9px 0; }
+.happened details:first-of-type { border-top: 0; padding-top: 0; }
+.happened summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink); list-style: none; display: flex; align-items: center; gap: 10px; }
+.happened summary::-webkit-details-marker { display: none; }
+.happened summary::before { content: "+"; width: 20px; height: 20px; border-radius: 6px; background: var(--royal-soft); color: var(--royal); display: grid; place-items: center; font-weight: 700; flex: none; }
+.happened details[open] summary::before { content: "\2212"; }
+.happened ol { margin: 8px 0 2px; padding-left: 50px; font-size: 13.5px; line-height: 1.55; }
+ul.flags { list-style: none; margin: 0; padding: 0; }
+ul.flags li { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line-2); font-size: 14px; overflow-wrap: anywhere; }
+ul.flags li:first-child { border-top: 0; padding-top: 0; }
+.sev { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; height: fit-content; text-align: center; text-transform: capitalize; }
+.sev.critical { background: var(--red); color: #fff; } .sev.high { background: var(--red-soft); color: var(--red); }
+.sev.medium { background: var(--amber-soft); color: var(--amber); } .sev.low { background: var(--line-2); color: var(--muted); }
+table.kv { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.kv td { padding: 8px 0; border-top: 1px solid var(--line-2); vertical-align: top; overflow-wrap: anywhere; }
+table.kv tr:first-child td { border-top: 0; }
+table.kv td:first-child { color: var(--muted); width: 140px; padding-right: 12px; }
+.att { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line-2); font-size: 14px; }
+.att:first-child { border-top: 0; }
+.att .fi { width: 34px; height: 34px; border-radius: 8px; background: var(--canvas); display: grid; place-items: center; color: var(--muted); }
+.att b { display: block; color: var(--ink); overflow-wrap: anywhere; } .att span { font-size: 12.5px; color: var(--muted); }
+.rep-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line-2); font-size: 14px; }
+.rep-row:first-child { border-top: 0; }
+
+/* link checker */
+.urlbar { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid #cfd6e4; border-radius: var(--r); padding: 6px 6px 6px 14px; }
+.urlbar:focus-within { border-color: var(--royal); box-shadow: 0 0 0 3px var(--royal-soft); }
+.urlbar input { border: 0; padding: 8px 0; box-shadow: none !important; font-family: var(--mono); font-size: 14px; }
+.check-opt { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; margin: 14px 0 0; cursor: pointer; }
+.check-opt input { margin-top: 3px; accent-color: var(--royal); }
+.layers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.layers div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; font-size: 13px; color: var(--muted); }
+.layers b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 2px; }
+.note { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+.filehead { display: flex; gap: 16px; align-items: center; }
+.filehead .big { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+.big.Malicious, .big.Dangerous { background: var(--red); } .big.Suspicious { background: #d48a00; } .big.Clean, .big.Safe { background: var(--green); }
+.filehead h3 { font-size: 18px; margin: 4px 0 2px; }
+.filehead p { margin: 0; font-size: 13px; color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
+
+/* file drop */
+.drop { display: block; border: 1.5px dashed #b9c4da; border-radius: var(--r-lg); padding: 48px 24px; text-align: center; background: var(--surface); cursor: pointer; transition: border-color .15s, background .15s; }
+.drop:hover, .drop.over { border-color: var(--royal); background: #f7f9ff; }
+.drop .icon { width: 54px; height: 54px; border-radius: 14px; background: var(--royal); display: grid; place-items: center; margin: 0 auto 14px; }
+.drop h3 { font-size: 16px; margin-bottom: 6px; }
+.drop p { font-size: 13.5px; color: var(--muted); margin: 0 0 16px; }
+
+/* inbox */
+.providers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--canvas); padding: 4px; border-radius: var(--r); margin: 4px 0 16px; }
+.providers button { border: 0; background: transparent; border-radius: var(--r-sm); padding: 8px 6px; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--muted); }
+.providers button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.google-btn { width: 100%; padding: 11px 16px; }
+.or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12.5px; margin: 18px 0 2px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.codebox { margin-top: 14px; background: var(--royal-soft); border-radius: var(--r); padding: 14px 16px; font-size: 14px; }
+.codebox b { display: block; font: 700 26px var(--mono); letter-spacing: .12em; color: var(--ink); margin: 8px 0; }
+.promise { background: var(--navy); color: var(--navy-text); border-radius: var(--r-lg); padding: 24px; }
+.promise h2 { color: #fff; font-size: 17px; margin-bottom: 16px; }
+.promise .p { display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 13.5px; }
+.promise .p:first-of-type { border-top: 0; }
+.promise i { width: 36px; height: 36px; border-radius: 10px; background: var(--navy-3); display: grid; place-items: center; }
+.promise b { display: block; color: #fff; font-size: 14px; }
+.open-mailbox { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--royal-soft); border: 1px solid #cfdcff; border-radius: var(--r); padding: 14px 18px; margin-bottom: 16px; font-size: 14px; color: var(--ink); }
+.inbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; font-size: 14px; }
+.inbox-bar select { width: auto; padding: 7px 10px; font-size: 13.5px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; font-size: 13px; color: var(--muted); }
+.kpi b { display: block; font-size: 26px; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 2px; }
+.kpi.p b { color: var(--red); } .kpi.s b { color: var(--amber); } .kpi.k b { color: var(--green); }
+.status { font-size: 13.5px; color: var(--muted); padding: 12px 18px; margin: 0; border-bottom: 1px solid var(--line-2); }
+.mail-head, .mail-row { display: grid; grid-template-columns: 28px 128px minmax(0, 1fr) 150px 32px; gap: 12px; align-items: center; padding: 10px 18px; }
+.mail-head { font-size: 12.5px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line-2); }
+.mail-row { border-bottom: 1px solid var(--line-2); font-size: 14px; }
+.mail-row:last-child { border-bottom: 0; }
+.mail-row:hover { background: #fafbfd; }
+.mail-row input { accent-color: var(--royal); width: 16px; height: 16px; }
+.mail-row .who { font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mail-row .subj { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
+.mail-row .date { font-size: 12.5px; color: var(--muted); text-align: right; }
+.clip { font-size: 12px; color: var(--muted); margin-left: 6px; } .clip.bad { color: var(--red); font-weight: 700; }
+.expand { width: 28px; height: 28px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; cursor: pointer; font-weight: 700; }
+.mail-row .detail { grid-column: 2 / -1; padding: 6px 0 10px; }
+.mail-row .detail .todo { margin: 8px 0; }
+.actionbar { position: sticky; bottom: 16px; margin-top: 14px; background: var(--navy); color: #fff; border-radius: var(--r); padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: 0 10px 30px rgba(11,26,58,.25); font-size: 14px; }
+.actionbar .btn:not(.danger) { background: transparent; color: #fff; border-color: rgba(255,255,255,.3); }
+
+/* cloud sandbox */
+.sb-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; margin: 10px 0 12px; cursor: pointer; }
+.sb-consent input { margin-top: 3px; accent-color: var(--royal); }
+.sb-warn { background: var(--amber-soft); color: var(--amber); border-radius: var(--r-sm); padding: 9px 12px; font-size: 13px; }
+.sb-sig { font-size: 13.5px; padding: 6px 0; border-top: 1px solid var(--line-2); }
+.sb-sig:first-child { border-top: 0; }
+.progress { height: 6px; border-radius: 3px; background: var(--line-2); overflow: hidden; margin: 10px 0 6px; }
+.progress span { display: block; height: 100%; width: 35%; background: var(--royal); border-radius: 3px; animation: slide 1.4s ease-in-out infinite; }
+@keyframes slide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .progress span { animation: none; width: 100%; opacity: .4; } }
+
+/* real-time protection */
+.rt { display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; align-items: center; margin-bottom: 16px; }
+.rt h2 { display: flex; align-items: center; gap: 10px; }
+.rt-state { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--line-2); color: var(--muted); }
+.rt-state.on { background: var(--green-soft); color: var(--green); }
+.rt-state.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 6px; vertical-align: 1px; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .rt-state.on::before { animation: none; } }
+.rt-feed { grid-column: 1 / -1; border-top: 1px solid var(--line-2); padding-top: 4px; }
+.rt-item { display: grid; grid-template-columns: 118px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line-2); font-size: 14px; }
+.rt-item:first-child { border-top: 0; }
+.rt-item .who { font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rt-item .why { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rt-item .t { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.rt-item.new { animation: flash 1.6s ease-out; }
+@keyframes flash { from { background: var(--royal-soft); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .rt-item.new { animation: none; } }
+
+/* overview */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.tile { display: block; text-decoration: none; color: var(--body); padding: 18px 18px 16px; transition: border-color .15s, box-shadow .15s; }
+.tile:hover { border-color: #b9c8ec; box-shadow: 0 6px 18px rgba(36,83,214,.08); }
+.tile .ti { width: 40px; height: 40px; border-radius: 11px; background: var(--royal-soft); color: var(--royal); display: grid; place-items: center; margin-bottom: 14px; }
+.tile h3 { font-size: 15.5px; margin-bottom: 4px; }
+.tile p { font-size: 13.5px; margin: 0; color: var(--muted); }
+.ov-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; align-items: start; }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; margin-bottom: 14px; }
+.metrics div { padding: 14px 16px; border-left: 1px solid var(--line-2); font-size: 12.5px; color: var(--muted); }
+.metrics div:first-child { border-left: 0; }
+.metrics b { display: block; font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0 8px; background: var(--line-2); }
+.split span { display: block; }
+table.history { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.history th { padding-right: 14px !important; text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 0 0 8px; }
+table.history td { padding: 10px 0; border-top: 1px solid var(--line-2); vertical-align: middle; }
+table.history td.t { max-width: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 12px; color: var(--ink); }
+table.history td.k { color: var(--muted); padding-right: 14px; white-space: nowrap; font-size: 13px; }
+table.history td.w { color: var(--muted); font-size: 12.5px; white-space: nowrap; padding-left: 12px; text-align: right; }
+.ext-card { background: var(--navy); color: var(--navy-text); border-radius: var(--r-lg); padding: 22px 24px; margin-top: 20px; }
+.ext-card h2 { color: #fff; font-size: 17px; margin-bottom: 6px; }
+.ext-card p { font-size: 14px; margin-bottom: 14px; }
+
+/* extension + about */
+.two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line-2); font-size: 14px; }
+ol.steps li:first-child { border-top: 0; padding-top: 4px; }
+ol.steps li::before { content: counter(s); width: 30px; height: 30px; border-radius: 50%; background: var(--royal-soft); color: var(--royal); font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+ol.steps b { display: block; color: var(--ink); margin-bottom: 2px; }
+.cmd { display: block; background: var(--navy); color: #dbe4ff; border-radius: var(--r-sm); padding: 10px 12px; font: 13px var(--mono); margin-top: 8px; overflow-x: auto; white-space: pre; }
+.feature-list { list-style: none; margin: 0; padding: 0; }
+.feature-list li { padding: 12px 0; border-top: 1px solid var(--line-2); font-size: 14px; }
+.feature-list li:first-child { border-top: 0; padding-top: 0; }
+.feature-list b { display: block; color: var(--ink); margin-bottom: 2px; }
+.state { display: flex; gap: 10px; align-items: flex-start; border-radius: var(--r); padding: 12px 14px; font-size: 13.5px; margin-bottom: 16px; }
+.state.ok { background: var(--green-soft); color: var(--green); } .state.warn { background: var(--amber-soft); color: var(--amber); }
+.pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; counter-reset: p; }
+.pipeline li { list-style: none; counter-increment: p; padding: 0 18px 0 0; position: relative; font-size: 13.5px; color: var(--muted); }
+.pipeline li::before { content: counter(p); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--royal); color: #fff; font-weight: 800; margin-bottom: 12px; position: relative; z-index: 1; }
+.pipeline li::after { content: ""; position: absolute; top: 15px; left: 30px; right: 0; height: 2px; background: var(--line); }
+.pipeline li:last-child::after { display: none; }
+.pipeline b { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 4px; }
+.trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.trust div { font-size: 13.5px; color: var(--muted); }
+.trust b { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 2px; }
+.faq details { border-top: 1px solid var(--line-2); padding: 14px 0; }
+.faq details:first-of-type { border-top: 0; padding-top: 0; }
+.faq summary { cursor: pointer; font-weight: 700; color: var(--ink); font-size: 14.5px; }
+.faq details div { margin-top: 8px; font-size: 14px; }
+.stack > * + * { margin-top: 20px; }
+
+/* ======================================================================
+   Responsive
+   ====================================================================== */
+@media (max-width: 1100px) {
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .ov-grid, .two { grid-template-columns: 1fr; }
+  .trust { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; background: none; }
+  .side { position: fixed; inset: 0 auto 0 0; width: 270px; z-index: 30; transform: translateX(-100%); transition: transform .2s; }
+  .side.open { transform: none; box-shadow: 20px 0 60px rgba(0,0,0,.3); }
+  .menu-btn { display: grid; }
+  .topbar, .content { padding-left: 18px; padding-right: 18px; }
+  .tool { grid-template-columns: 1fr; }
+  .tool > .result-col { position: static; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .mail-head { display: none; }
+  .mail-row { grid-template-columns: 24px 1fr 30px; }
+  .mail-row .badge { grid-column: 2; grid-row: 1; justify-self: start; }
+  .mail-row > div:nth-of-type(1) { grid-column: 2; }
+  .mail-row .date { display: none; }
+  .pipeline { grid-template-columns: 1fr 1fr; row-gap: 20px; }
+  .pipeline li::after { display: none; }
+}
+@media (max-width: 560px) {
+  .tiles, .trust, .layers, .facts { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .metrics div:nth-child(3) { border-left: 0; }
+  .metrics div:nth-child(n+3) { border-top: 1px solid var(--line-2); }
+  .providers { grid-template-columns: 1fr 1fr; }
+  .topbar .crumb { display: none; }
+  .v-top { flex-direction: column; gap: 6px; }
+  table.history th:first-child, table.history td.k, table.history th:last-child, table.history td.w { display: none; }
+}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>🛡️ PhishGuard</h1>
-    <p>Phishing email detection with machine learning + SOC-style rule checks</p>
+<div class="shell">
+
+<!-- ================================================================ SIDEBAR -->
+<aside class="side" id="side" aria-label="PhishGuard">
+  <a class="brand" href="#/overview">
+    <span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke-linecap="round"/></svg></span>
+    PhishGuard
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#/overview" data-nav="overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
+    <div class="nav-group">Check</div>
+    <a href="#/email" data-nav="email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
+    <a href="#/link" data-nav="link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Link or website</a>
+    <a href="#/file" data-nav="file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>File</a>
+    <a href="#/inbox" data-nav="inbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>Inbox</a>
+    <div class="nav-group">Tools</div>
+    <a href="#/extension" data-nav="extension"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H7a1 1 0 0 1-1-1v-4H4a2 2 0 1 1 0-4h2V8a1 1 0 0 1 1-1h4V5a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1z"/></svg>Browser extension</a>
+    <a href="#/about" data-nav="about"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>How it works</a>
+  </nav>
+  <div class="side-foot">
+    <div class="row"><span class="dot" id="modelDot"></span><span id="modelLine">AI model loaded</span></div>
+    <div>Runs on this computer only. Emails never leave it.</div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="side">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <div><div class="crumb" id="crumb">PhishGuard</div><h1 id="pageTitle">Overview</h1></div>
+    <div class="right"><span class="local"><span class="dot"></span>Local</span></div>
   </header>
 
-  <section class="card">
-    <div class="row">
-      <button id="loadPhish">Load phishing example</button>
-      <button id="loadSafe">Load safe example</button>
-      <button id="clear">Clear</button>
-    </div>
-    <textarea id="email" placeholder="Paste the email content here..."></textarea>
-    <button class="primary" id="analyze">Analyze</button>
-  </section>
+  <main class="content" id="content">
 
-  <section class="card" id="result" hidden>
-    <div class="verdict" id="verdict"></div>
-    <div class="stats">
-      <div class="stat"><span>Overall risk</span><b id="score"></b><div class="bar"><i id="scoreBar"></i></div></div>
-      <div class="stat"><span>AI model</span><b id="ml"></b><div class="bar"><i id="mlBar"></i></div></div>
-      <div class="stat"><span>Rule checks</span><b id="flagCount"></b></div>
-    </div>
-    <h2>Red flags</h2>
-    <ul id="flags"></ul>
-    <h2>Why the AI is suspicious</h2>
-    <div id="terms"></div>
-  </section>
+<!-- ================================================================ OVERVIEW -->
+<section data-view="overview" aria-labelledby="pageTitle">
+  <div class="tiles">
+    <a class="card tile" href="#/email"><div class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+      <h3>Check an email</h3><p>Paste it or upload a .eml file. Also checks who really sent it.</p></a>
+    <a class="card tile" href="#/link"><div class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
+      <h3>Check a link</h3><p>Look-alike domains, website age, certificate and fake login pages.</p></a>
+    <a class="card tile" href="#/file"><div class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+      <h3>Scan a file</h3><p>Finds disguised programs, macros and dangerous PDFs without opening them.</p></a>
+    <a class="card tile" href="#/inbox"><div class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></div>
+      <h3>Scan your inbox</h3><p>Connect Gmail, Outlook or Yahoo and see the riskiest emails first.</p></a>
+  </div>
 
-  <footer>
-    How it works: a Naive Bayes model trained on labelled emails (75%) is combined with rule checks
-    for raw-IP links, URL shorteners, look-alike domains, risky attachments, urgency and credential requests (25%).
-    For education and triage support only.
-  </footer>
-</main>
+  <div class="ov-grid">
+    <div class="card card-pad">
+      <h2>Recent checks</h2>
+      <p class="lead">Everything you checked in this session. Nothing is saved after you close the tab.</p>
+      <div id="historyEmpty" class="help" style="padding:18px 0 6px">No checks yet. Start with one of the tools above.</div>
+      <table class="history" id="history" hidden>
+        <thead><tr><th>Checked</th><th>Item</th><th>Result</th><th style="text-align:right">When</th></tr></thead>
+        <tbody id="historyRows"></tbody>
+      </table>
+    </div>
+    <div>
+      <div class="card card-pad">
+        <h2>AI model performance</h2>
+        <p class="lead" id="metricLead">Measured on emails the model had never seen.</p>
+        <div class="metrics">
+          <div>Accuracy<b id="mAcc">-</b></div>
+          <div>Precision<b id="mPrec">-</b></div>
+          <div>Recall<b id="mRec">-</b></div>
+          <div>ROC-AUC<b id="mAuc">-</b></div>
+        </div>
+        <div class="help" id="metricNote"></div>
+      </div>
+      <div class="ext-card">
+        <h2>Get warnings inside Gmail</h2>
+        <p>The PhishGuard browser extension marks risky emails in your inbox and checks every email you open, right in Gmail, Outlook or Yahoo Mail.</p>
+        <a class="btn primary" href="#/extension">Set up the extension</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ CHECK AN EMAIL -->
+<section data-view="email" hidden>
+  <p class="view-intro">Paste the email text, or the full original email to also check who really sent it. In Gmail, open the email and choose ⋮ then <i>Show original</i>. In Outlook, save the email as a file and upload it.</p>
+  <div class="tool">
+    <div class="card card-pad">
+      <div class="toolbar-row">
+        <label class="btn small">Upload .eml file<input type="file" id="emlFile" accept=".eml,.txt,message/rfc822" hidden></label>
+        <button class="btn small" id="loadPhish">Phishing example</button>
+        <button class="btn small" id="loadSafe">Safe example</button>
+        <button class="btn small" id="clear">Clear</button>
+      </div>
+      <label for="email" class="sr">Email to check</label>
+      <textarea id="email" spellcheck="false" placeholder="Paste the email here&#10;&#10;Dear customer, your account has been suspended..."></textarea>
+      <button class="btn primary full" id="analyze" style="margin-top:12px">Check this email</button>
+      <p class="error" id="checkError" role="alert"></p>
+    </div>
+    <div class="result-col" aria-live="polite">
+      <div class="empty" id="checkEmpty">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2453d6" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+        <h3>The verdict appears here</h3>
+        <p>A risk score, what to do, the red flags, who really sent it, and the words that made the AI suspicious.</p>
+      </div>
+      <div class="card" id="result" hidden>
+        <div class="verdict">
+          <div class="v-top">
+            <div class="score" id="ringScore"></div>
+            <div class="v-text"><span class="badge" id="verdictBadge"></span><h3 id="verdictTitle"></h3><p id="verdictText"></p></div>
+          </div>
+          <div class="meter" id="ring"><div class="meter-track"><span class="z1"></span><span class="z2"></span><span class="z3"></span></div><span class="meter-mark" id="ringMark"></span></div>
+          <div class="meter-scale"><span>Safe</span><span>Suspicious</span><span>Phishing</span></div>
+          <div class="trust-note" id="trustNote" hidden></div>
+        </div>
+        <div class="block"><div class="todo" id="todo"><h4>What to do</h4><ol id="actions"></ol></div></div>
+        <div class="block happened" id="happened" hidden><h4>Already clicked or opened it?</h4><div class="hlist"></div></div>
+        <div class="block">
+          <div class="facts">
+            <div class="fact">AI model score<b id="mAI"></b></div>
+            <div class="fact">Rule score<b id="mRule"></b></div>
+            <div class="fact">Red flags<b id="mFlags"></b></div>
+          </div>
+        </div>
+        <div class="block"><h4>Red flags</h4><ul class="flags" id="flags"></ul></div>
+        <div class="block" id="attBox" hidden><h4>Attachments</h4><div id="attList"></div></div>
+        <div class="block" id="senderBox" hidden>
+          <h4>Who sent it</h4>
+          <table class="kv">
+            <tr><td>From</td><td class="mono" id="hFrom"></td></tr>
+            <tr><td>Replies go to</td><td class="mono" id="hReply"></td></tr>
+            <tr><td>Bounces go to</td><td class="mono" id="hReturn"></td></tr>
+            <tr><td>Authentication</td><td id="hAuth"></td></tr>
+          </table>
+        </div>
+        <div class="block"><h4>Words that made the AI suspicious</h4><div id="terms"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ CHECK A LINK -->
+<section data-view="link" hidden>
+  <p class="view-intro">Paste a link from an email or message. PhishGuard checks the address, how old the website is, its certificate, where it really leads, what's on the page and, if you added keys, known threat lists.</p>
+  <div class="tool">
+    <div>
+      <div class="card card-pad">
+        <form class="urlbar" id="urlForm">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <input id="urlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/login" aria-label="Website address">
+          <button class="btn primary" id="urlBtn" type="submit">Check link</button>
+        </form>
+        <label class="check-opt"><input type="checkbox" id="liveCheck" checked><span><b style="color:var(--ink)">Inspect the page safely.</b> PhishGuard downloads the page's text to look for fake login forms and hidden code. Nothing on the page is run, and you never visit it.</span></label>
+        <p class="error" id="urlError" role="alert"></p>
+      </div>
+      <div class="layers">
+        <div><b>The address</b>Fake brand names, odd endings, tricks</div>
+        <div><b>Website age</b>Brand-new sites are a big warning sign</div>
+        <div><b>Certificate and redirects</b>Where the link really ends up</div>
+        <div><b>The page</b>Fake logins, hidden code, downloads</div>
+      </div>
+      <p class="note" id="repNote"></p>
+    </div>
+    <div class="result-col" aria-live="polite">
+      <div class="empty" id="urlEmpty">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2453d6" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
+        <h3>The link report appears here</h3>
+        <p>Try a fake one like <span class="chip">paypa1-secure-login.top/verify</span> to see a dangerous result.</p>
+      </div>
+      <div class="card" id="urlResult" hidden>
+        <div class="verdict">
+          <div class="filehead">
+            <div class="big" id="urlIcon"></div>
+            <div style="min-width:0"><span class="badge" id="urlBadge"></span><h3 id="urlTitle"></h3><p id="urlShown"></p></div>
+          </div>
+          <div class="meter" id="urlMeter"><div class="meter-track"><span class="z1"></span><span class="z2"></span><span class="z3"></span></div><span class="meter-mark" id="urlMark"></span></div>
+          <div class="meter-scale"><span>Safe</span><span>Suspicious</span><span>Dangerous</span></div>
+        </div>
+        <div class="block"><div class="todo" id="urlTodo"><h4>What to do</h4><ol id="urlActions"></ol></div></div>
+        <div class="block happened" id="urlHappened" hidden><h4>Already opened it?</h4><div class="hlist"></div></div>
+        <div class="block"><h4>Findings</h4><ul class="flags" id="urlFlags"></ul></div>
+        <div class="block">
+          <h4>Website details</h4>
+          <table class="kv">
+            <tr><td>Domain</td><td class="mono" id="uDomain"></td></tr>
+            <tr><td>Website age</td><td id="uAge"></td></tr>
+            <tr><td>Really goes to</td><td class="mono" id="uFinal"></td></tr>
+            <tr><td>Certificate</td><td id="uCert"></td></tr>
+            <tr><td>Page</td><td id="uPage"></td></tr>
+          </table>
+        </div>
+        <div class="block"><h4>Threat lists</h4><div id="uRep"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ SCAN A FILE -->
+<section data-view="file" hidden>
+  <p class="view-intro">Drop in an attachment you're not sure about. PhishGuard inspects what's really inside it without opening or running it. For files it can't judge, you can also run them in a cloud sandbox.</p>
+  <div class="tool">
+    <div>
+      <label class="drop" id="drop" tabindex="0">
+        <input type="file" id="fileInput" hidden>
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg></div>
+        <h3>Drop a file here, or click to choose</h3>
+        <p>PDF, Office documents, ZIP files, programs, web pages. Up to 25 MB.</p>
+        <span class="btn primary small">Choose a file</span>
+      </label>
+      <p class="error" id="fileError" role="alert"></p>
+      <p class="note" id="vtNote"></p>
+    </div>
+    <div class="result-col" aria-live="polite">
+      <div class="empty" id="fileEmpty">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2453d6" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></div>
+        <h3>What gets checked</h3>
+        <p>The file's real type, disguised names like invoice.pdf.exe, macros, programs hidden in ZIPs, PDFs that run code, fake sign-in pages, and exploit documents (Follina, template injection, Equation Editor) that need no macros at all.</p>
+      </div>
+      <div class="card" id="fileResult" hidden>
+        <div class="verdict">
+          <div class="filehead">
+            <div class="big" id="fileIcon"></div>
+            <div style="min-width:0"><span class="badge" id="fileBadge"></span><h3 id="fileTitle"></h3><p id="fileName"></p></div>
+          </div>
+        </div>
+        <div class="block"><div class="todo" id="fileTodo"><h4>What to do</h4><ol id="fileActions"></ol></div></div>
+        <div class="block happened" id="fileHappened" hidden><h4>Already opened it?</h4><div class="hlist"></div></div>
+        <div class="block"><h4>Findings</h4><ul class="flags" id="fileFlags"></ul></div>
+        <div class="block" id="sbBlock">
+          <h4>Cloud sandbox</h4>
+          <div id="sbBody"></div>
+        </div>
+        <div class="block">
+          <h4>File details</h4>
+          <table class="kv">
+            <tr><td>Real type</td><td id="fType"></td></tr>
+            <tr><td>Size</td><td id="fSize"></td></tr>
+            <tr><td>SHA-256</td><td class="mono" id="fHash"></td></tr>
+            <tr><td>VirusTotal</td><td id="fVT"></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ INBOX -->
+<section data-view="inbox" hidden>
+  <div id="connectPanel">
+    <p class="view-intro">Connect Gmail, Outlook or any IMAP mailbox. PhishGuard checks your latest emails, puts the dangerous ones first, and can move them to a quarantine folder when you ask.</p>
+    <div class="two">
+      <div class="card card-pad">
+        <h2>Connect your mailbox</h2>
+        <div class="providers" role="group" aria-label="Email provider">
+          <button data-provider="gmail" aria-pressed="true">Gmail</button>
+          <button data-provider="outlook" aria-pressed="false">Outlook</button>
+          <button data-provider="yahoo" aria-pressed="false">Yahoo</button>
+          <button data-provider="custom" aria-pressed="false">Other</button>
+        </div>
+        <div id="googleBox">
+          <a class="btn google-btn" id="googleBtn" href="/auth/google/start" target="_blank" rel="opener">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.6h7.1c4.2-3.8 6.6-9.5 6.6-16.3z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.6c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.2c-.4-1.3-.7-2.7-.7-4.2s.3-2.9.7-4.2v-5.7H4.5C3 17.1 2 20.4 2 24s1 6.9 2.5 9.9l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>
+            Sign in with Google
+          </a>
+          <p class="help" id="googleHelp">You sign in on Google's own page and approve access. Your mailbox then opens in a new tab. PhishGuard never sees your password.</p>
+          <div class="or">or use an app password</div>
+        </div>
+        <form id="pwForm" autocomplete="off">
+          <label class="field">Email address<input type="email" id="cEmail" required placeholder="you@gmail.com"></label>
+          <label class="field" id="hostField" hidden>IMAP server<input type="text" id="cHost" placeholder="imap.example.com"></label>
+          <label class="field">App password<input type="password" id="cPassword" required placeholder="16-character app password"></label>
+          <p class="help" id="pwHelp"></p>
+          <button class="btn primary" id="connectBtn" type="submit" style="margin-top:14px">Connect and scan</button>
+        </form>
+        <form id="msForm" hidden autocomplete="off">
+          <label class="field">Email address<input type="email" id="msEmail" required placeholder="you@outlook.com"></label>
+          <label class="field" id="msClientField">Azure application (client) ID<input type="text" id="msClient" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label>
+          <p class="help">Outlook needs Microsoft sign-in. You sign in on Microsoft's own page, so PhishGuard never sees your password. One-time setup: docs/OUTLOOK_SETUP.md.</p>
+          <button class="btn primary" id="msBtn" type="submit" style="margin-top:14px">Sign in with Microsoft</button>
+          <div class="codebox" id="msCode" hidden>
+            Open <a id="msLink" href="https://microsoft.com/devicelogin" target="_blank" rel="noopener">microsoft.com/devicelogin</a> and enter this code:
+            <b id="msUserCode"></b>Waiting for you to finish signing in…
+          </div>
+        </form>
+        <p class="error" id="connectError" role="alert"></p>
+      </div>
+      <div class="promise">
+        <h2>What happens to your email</h2>
+        <div class="p"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9db4ff" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></i><span><b>Read-only</b>Scanning never deletes, sends or marks anything as read.</span></div>
+        <div class="p"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9db4ff" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></i><span><b>Stays on this computer</b>Emails are checked here, not uploaded anywhere.</span></div>
+        <div class="p"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9db4ff" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></i><span><b>Password kept in memory</b>Never saved, and forgotten when you disconnect.</span></div>
+        <div class="p"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9db4ff" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></i><span><b>You decide what moves</b>Emails only go to quarantine when you select them and confirm.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="inboxArea" hidden>
+    <div class="open-mailbox"><span><b>Connected.</b> Open your mailbox to read each email safely, with its checks beside it.</span>
+      <a class="btn primary" id="openMailbox" href="/mailbox" target="_blank" rel="opener">Open mailbox</a></div>
+    <div class="card card-pad rt" id="rtCard">
+      <div>
+        <h2>Real-time protection <span class="rt-state" id="rtState">Off</span></h2>
+        <p class="lead" id="rtLead" style="margin:4px 0 0">Checks your inbox for new emails every minute and warns you about risky ones the moment they arrive. Keep this tab open.</p>
+      </div>
+      <button class="btn primary" id="rtBtn">Turn on</button>
+      <div class="rt-feed" id="rtFeed" hidden>
+        <div id="rtEmpty" class="help" style="padding:12px 0 4px">Watching. New emails will appear here.</div>
+        <div id="rtList"></div>
+      </div>
+    </div>
+    <div class="inbox-bar">
+      <div>Connected as <b id="connectedAs" style="color:var(--ink)"></b></div>
+      <div class="row">
+        <select id="folder" aria-label="Folder"><option value="inbox">Inbox</option><option value="spam">Spam / Junk</option></select>
+        <select id="limit" aria-label="How many emails"><option value="25">Last 25</option><option value="50" selected>Last 50</option><option value="100">Last 100</option></select>
+        <button class="btn primary small" id="scanBtn">Scan again</button>
+        <button class="btn small" id="disconnectBtn">Disconnect</button>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <p class="status" id="scanStatus" role="status"></p>
+      <div class="mail-head"><span></span><span>Verdict</span><span>Sender and subject</span><span style="text-align:right">Received</span><span></span></div>
+      <div id="mailList"></div>
+    </div>
+    <div class="actionbar" id="actionbar" hidden>
+      <span id="selCount"></span>
+      <div class="row">
+        <button class="btn small" id="selectRisky">Select phishing</button>
+        <button class="btn danger small" id="quarantineBtn">Move to quarantine</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ EXTENSION -->
+<section data-view="extension" hidden>
+  <p class="view-intro">The browser extension brings PhishGuard into Gmail, Outlook and Yahoo Mail. It runs the same AI model and rules inside your browser, so it works without this app running.</p>
+  <div class="two">
+    <div class="card card-pad">
+      <h2>Install in Chrome or Edge</h2>
+      <p class="lead">About two minutes. Nothing on this computer's security settings changes.</p>
+      <div class="state" id="extState"></div>
+      <ol class="steps">
+        <li><span><b>Export the AI model into the extension</b>In a terminal, inside the phishguard folder:<code class="cmd">py -V:3.13 tools/export_model.py</code></span></li>
+        <li><span><b>Download the extension</b>Unzip it anywhere you like.<br><a class="btn primary small" href="/download/extension" style="margin-top:10px">Download extension (.zip)</a></span></li>
+        <li><span><b>Open the extensions page</b>Go to <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) and turn on <i>Developer mode</i>.</span></li>
+        <li><span><b>Load it</b>Click <i>Load unpacked</i> and choose the unzipped <code>phishguard-extension</code> folder.</span></li>
+        <li><span><b>Open your mail</b>Open or refresh Gmail, Outlook or Yahoo Mail. Risky emails get a badge.</span></li>
+      </ol>
+    </div>
+    <div class="card card-pad">
+      <h2>What it does</h2>
+      <ul class="feature-list" style="margin-top:12px">
+        <li><b>Marks risky emails in your inbox</b>Every email in the list gets a quick check, and the toolbar icon counts the risky ones.</li>
+        <li><b>Checks every email you open</b>Text, real link targets, sender and attachment names. Phishing opens the warning panel by itself.</li>
+        <li><b>Explains each verdict</b>Red flags, the words the AI found suspicious, what to do now, and what to do if you already clicked.</li>
+        <li><b>Checks links anywhere</b>Right-click any link or selected text on any website, or paste a message in the toolbar popup.</li>
+        <li><b>Private by design</b>No server. Only a link's domain name is looked up for its age, and you can turn that off.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ ABOUT -->
+<section data-view="about" hidden>
+  <div class="stack">
+    <div class="card card-pad">
+      <h2>How PhishGuard decides</h2>
+      <p class="lead">Every email goes through the same four steps, and every result shows the reasons behind it.</p>
+      <ol class="pipeline">
+        <li><b>Read</b>Paste an email, upload a .eml file, or connect your inbox. Headers and attachments are separated from the text.</li>
+        <li><b>AI model</b>A Naive Bayes model, trained on 17,521 real emails, scores how much the wording sounds like phishing.</li>
+        <li><b>Security checks</b>Links, sender authentication (SPF, DKIM, DMARC), CEO-fraud patterns and every attachment are checked.</li>
+        <li><b>Verdict</b>Risk = 75% AI + 25% rules. A critical sign overrides the score. Phishing from 60%, Suspicious from 35%.</li>
+      </ol>
+    </div>
+    <div class="card card-pad">
+      <h2>Built to be trusted with your inbox</h2>
+      <p class="lead">A tool that reads your email has to be safe itself. These choices are part of the code.</p>
+      <div class="trust">
+        <div><b>Read-only scanning</b>Folders are opened read-only and emails are never marked as read.</div>
+        <div><b>Local only</b>Runs on 127.0.0.1 and rejects requests from other websites.</div>
+        <div><b>No stored passwords</b>Kept in memory, cleared on disconnect or after 30 idle minutes.</div>
+        <div><b>Explainable</b>Every verdict lists its red flags, so a person makes the final call.</div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card card-pad faq">
+        <h2 style="margin-bottom:14px">Questions</h2>
+        <details open><summary>Is it safe to connect my Gmail or Outlook?</summary><div>Yes. PhishGuard runs only on your computer, opens your mailbox read-only and never saves your password. It is forgotten when you disconnect or after 30 minutes idle.</div></details>
+        <details><summary>Why does Gmail need an app password?</summary><div>Google doesn't let apps sign in with your normal password. An app password is a separate 16-character code you can delete at any time from your Google account.</div></details>
+        <details><summary>Why does Outlook need Microsoft sign-in?</summary><div>Microsoft stopped accepting plain passwords for mail apps. You sign in on Microsoft's own page and PhishGuard only receives a short-lived access token.</div></details>
+        <details><summary>Can it detect viruses?</summary><div>It inspects what's inside each attachment without opening it and catches the common tricks: programs disguised as documents, macros, programs hidden in ZIP files, dangerous PDFs, and exploit documents that need no macros (Follina, template injection, Equation Editor). With free API keys it also checks the file's fingerprint against 70+ antivirus engines (VirusTotal), and can run unknown files in a cloud sandbox (Hybrid Analysis). It doesn't replace your antivirus.</div></details>
+        <details><summary>What does real-time protection do?</summary><div>After you connect your inbox and turn it on, PhishGuard checks for new emails every minute and warns you, with a desktop notification, as soon as a risky one arrives. It only reads your mail and never moves anything by itself. Keep the PhishGuard tab open while it runs. For warnings inside Gmail itself, use the browser extension.</div></details>
+        <details><summary>Does it delete my emails?</summary><div>Never. It can only move emails you select to a folder called PhishGuard-Quarantine, after you confirm. You can move them back from your mail app.</div></details>
+        <details><summary>What can PhishGuard miss?</summary><div>Very short, polite scams that avoid the usual warning signs can come out as Suspicious. Images aren't scanned, and brand-new malware may not be recognised yet, so keep your antivirus on and confirm money requests by phone.</div></details>
+      </div>
+      <div class="card card-pad faq">
+        <h2 style="margin-bottom:14px">Spot it yourself</h2>
+        <details open><summary>Five signs an email is phishing</summary><div>Pressure to act now; a request for a password or card details; a link whose real address doesn't match the company; an unexpected attachment like .zip or .exe; and a sender name that doesn't match the email address.</div></details>
+        <details><summary>What SPF, DKIM and DMARC mean</summary><div><b>SPF</b> lists the servers allowed to send for a domain. <b>DKIM</b> adds a digital signature that proves the email wasn't changed. <b>DMARC</b> tells mail servers what to do when those checks fail. A fail on any of them is a strong warning sign.</div></details>
+        <details><summary>CEO fraud: the scam with no links</summary><div>These emails are polite, short and urgent, and often come from a free email account with your manager's name. There's nothing to click, so filters often miss them. Always confirm money requests by phone or in person.</div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+</div>
+</div>
 
 <script>
+const $ = (id) => document.getElementById(id);
+const pct = (x) => Math.round(x * 100) + "%";
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+
+/* ======================================================================
+   Router: #/overview, #/email, #/link, #/file, #/inbox, #/extension, #/about
+   ====================================================================== */
+const VIEWS = {
+  overview: ["Overview", "PhishGuard"], email: ["Check an email", "Check"], link: ["Check a link or website", "Check"],
+  file: ["Scan a file", "Check"], inbox: ["Scan your inbox", "Check"], extension: ["Browser extension", "Tools"],
+  about: ["How PhishGuard works", "Tools"],
+};
+const LEGACY = { check: "email", site: "link", file: "file", inbox: "inbox", features: "about", faq: "about" };
+function route() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  const view = VIEWS[raw] ? raw : LEGACY[raw] || "overview";
+  document.querySelectorAll("[data-view]").forEach((s) => (s.hidden = s.dataset.view !== view));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.dataset.nav === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("pageTitle").textContent = VIEWS[view][0];
+  $("crumb").textContent = VIEWS[view][1];
+  document.title = view === "overview" ? "PhishGuard" : `${VIEWS[view][0]} · PhishGuard`;
+  $("side").classList.remove("open"); $("menuBtn").setAttribute("aria-expanded", "false");
+  window.scrollTo(0, 0);
+  if (view === "overview") renderHistory();
+}
+window.addEventListener("hashchange", route);
+$("menuBtn").onclick = () => { const open = $("side").classList.toggle("open"); $("menuBtn").setAttribute("aria-expanded", open); };
+
+/* ======================================================================
+   Session history (sessionStorage; may be unavailable)
+   ====================================================================== */
+const HKEY = "phishguard-history";
+function loadHistory() { try { return JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch (e) { return memHistory; } }
+let memHistory = [];
+function addHistory(kind, item, label, score) {
+  const list = [{ kind, item: String(item).slice(0, 140), label, score, at: Date.now() }, ...loadHistory()].slice(0, 25);
+  memHistory = list;
+  try { sessionStorage.setItem(HKEY, JSON.stringify(list)); } catch (e) {}
+}
+function ago(t) { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : Math.round(s / 3600) + " h ago"; }
+function renderHistory() {
+  const list = loadHistory();
+  $("historyEmpty").hidden = !!list.length; $("history").hidden = !list.length;
+  const KIND = { email: "Email", link: "Link", file: "File" };
+  $("historyRows").replaceChildren(...list.map((h) => el("tr", {},
+    el("td", { className: "k", textContent: KIND[h.kind] }), el("td", { className: "t", textContent: h.item, title: h.item }),
+    el("td", {}, el("span", { className: "badge " + h.label }, h.label + " ", ...(h.score != null ? [el("em", { textContent: pct(h.score) })] : []))),
+    el("td", { className: "w", textContent: ago(h.at) }))));
+}
+
+/* ======================================================================
+   Shared
+   ====================================================================== */
 const SAMPLES = {
   phish: "Dear customer,\n\nWe detected unusual activity and your account has been suspended. Verify your account immediately to avoid permanent closure:\nhttp://192.168.4.21/secure-login\n\nEnter your password and card details within 24 hours.\nSecurity Team",
   safe: "Hi team,\n\nThe quarterly review is moved to Thursday at 10am in meeting room 3. Please bring your project updates.\n\nThanks,\nSara"
 };
-const $ = (id) => document.getElementById(id);
-const pct = (x) => Math.round(x * 100) + "%";
-const icons = { Phishing: "🚨", Suspicious: "⚠️", Safe: "✅" };
+const VERDICT = {
+  Phishing: ["Likely phishing", "Don't click links, open attachments or reply. Report it, then delete it."],
+  Suspicious: ["Be careful", "Some warning signs. Check the sender another way before you act on it."],
+  Safe: ["Looks safe", "No strong warning signs. Still check anything that asks for money or passwords."]
+};
+async function api(path, body) {
+  const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Something went wrong. Try again.");
+  return data;
+}
+function busy(btn, on, text) { btn.disabled = on; if (text) btn.textContent = text; }
+function setMeter(meter, mark, score, zone) { meter.dataset.zone = zone; mark.style.left = Math.min(Math.max(score * 100, 1), 99) + "%"; }
+function reveal(node) { if (window.innerWidth < 900) node.scrollIntoView({ behavior: "smooth", block: "start" }); }
 
-$("loadPhish").onclick = () => { $("email").value = SAMPLES.phish; };
-$("loadSafe").onclick = () => { $("email").value = SAMPLES.safe; };
-$("clear").onclick = () => { $("email").value = ""; $("result").hidden = true; };
-
-$("analyze").onclick = async () => {
-  const email = $("email").value.trim();
-  if (!email) return;
-  $("analyze").disabled = true;
-  $("analyze").textContent = "Analyzing...";
-  try {
-    const res = await fetch("/api/analyze", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email })
-    });
-    const r = await res.json();
-    if (!res.ok) throw new Error(r.error || "Request failed");
-    render(r);
-  } catch (e) {
-    alert("Error: " + e.message);
-  } finally {
-    $("analyze").disabled = false;
-    $("analyze").textContent = "Analyze";
+function flagList(flags, target) {
+  target.replaceChildren();
+  if (!flags.length) { target.append(el("li", {}, el("span"), el("span", { textContent: "No red flags found." }))); return; }
+  for (const f of flags) target.append(el("li", {}, el("span", { className: "sev " + f.severity, textContent: f.severity }),
+    el("span", {}, el("b", { textContent: f.name + ": ", style: "color:var(--ink)" }), f.detail)));
+}
+function authPills(a, target) {
+  target.replaceChildren();
+  for (const [n, v] of [["SPF", a.spf], ["DKIM", a.dkim], ["DMARC", a.dmarc]]) {
+    const cls = v === "pass" ? "pass" : ["fail", "softfail", "permerror"].includes(v) ? "fail" : "none";
+    target.append(el("span", { className: "pill " + cls, textContent: `${n}: ${v}` }));
   }
+}
+function renderActions(list, box, target, level) {
+  box.className = "todo " + level;
+  target.replaceChildren(...list.map((a) => el("li", { textContent: a })));
+}
+function renderHappened(list, box) {
+  box.hidden = !list || !list.length;
+  if (box.hidden) return;
+  box.querySelector(".hlist").replaceChildren(...list.map((sc, i) => {
+    const d = el("details", {}); if (i === 0) d.open = true;
+    d.append(el("summary", { textContent: sc.title }), el("ol", {}, ...sc.steps.map((t) => el("li", { textContent: t }))));
+    return d;
+  }));
+}
+function fmtSize(n) { return n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
+const FILE_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+const ICONS = {
+  bad: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 8v5M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  warn: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+  ok: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>'
 };
 
-function render(r) {
-  const v = $("verdict");
-  v.className = "verdict " + r.label;
-  v.textContent = `${icons[r.label]} ${r.label}: risk score ${pct(r.score)}`;
-  $("score").textContent = pct(r.score);
-  $("scoreBar").style.width = pct(r.score);
-  $("ml").textContent = pct(r.ml_probability);
-  $("mlBar").style.width = pct(r.ml_probability);
-  $("flagCount").textContent = `${r.flags.length} flag(s)`;
-
-  const flags = $("flags");
-  flags.replaceChildren();
-  if (!r.flags.length) {
-    const li = document.createElement("li");
-    li.className = "muted";
-    li.textContent = "No rule-based red flags found.";
-    flags.append(li);
+/* ======================================================================
+   Check an email
+   ====================================================================== */
+$("loadPhish").onclick = () => { $("email").value = SAMPLES.phish; $("email").focus(); };
+$("loadSafe").onclick = () => { $("email").value = SAMPLES.safe; $("email").focus(); };
+$("clear").onclick = () => { $("email").value = ""; $("result").hidden = true; $("checkEmpty").hidden = false; $("checkError").textContent = ""; };
+$("email").oninput = () => { $("checkError").textContent = ""; };
+$("email").onkeydown = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") $("analyze").click(); };
+$("emlFile").onchange = (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader(); r.onload = () => { $("email").value = r.result; $("analyze").click(); }; r.readAsText(file); e.target.value = "";
+};
+$("analyze").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) { $("checkError").textContent = "Paste an email or upload a .eml file first."; return; }
+  busy($("analyze"), true, "Checking…");
+  try { renderResult(await api("/api/analyze", { email }), email); $("checkError").textContent = ""; }
+  catch (e) { $("checkError").textContent = e.message; }
+  finally { busy($("analyze"), false, "Check this email"); }
+};
+function sandboxLine(sb) {
+  if (!sb) return "";
+  if (sb.status === "done") return ` · Sandbox: ${sb.verdict === "malicious" ? "behaved like malware" : sb.verdict === "suspicious" ? "suspicious behaviour" : "no harmful behaviour"}`;
+  if (sb.status === "unknown") return " · Sandbox: never analysed (check it on the File page)";
+  return "";
+}
+function renderResult(r, raw) {
+  $("checkEmpty").hidden = true; $("result").hidden = false;
+  let [title, text] = VERDICT[r.label];
+  if ((r.attachments || []).some((a) => a.verdict === "Malicious")) { title = "Dangerous attachment"; text = "This email carries a file that can harm your computer."; }
+  $("ringScore").replaceChildren(String(Math.round(r.score * 100)), el("small", { textContent: "% risk" }));
+  setMeter($("ring"), $("ringMark"), r.score, r.label);
+  $("verdictBadge").className = "badge " + r.label; $("verdictBadge").textContent = r.label;
+  $("verdictTitle").textContent = title; $("verdictText").textContent = text;
+  const tn = $("trustNote"); tn.hidden = !r.trust;
+  if (r.trust) {
+    tn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>';
+    tn.append(el("span", {}, el("b", { textContent: `Verified sender: ${r.trust.provider}. ` }),
+      r.trust.note || `This email really comes from ${r.trust.domain}, and its links go to real, known websites.`));
   }
-  for (const f of r.flags) {
-    const li = document.createElement("li");
-    const sev = document.createElement("span");
-    sev.className = "sev " + f.severity;
-    sev.textContent = f.severity;
-    const name = document.createElement("b");
-    name.textContent = f.name + ": ";
-    li.append(sev, name, document.createTextNode(f.detail));
-    flags.append(li);
+  $("mAI").textContent = pct(r.ml_probability); $("mFlags").textContent = r.flags.length;
+  $("mRule").textContent = r.rule_score != null ? pct(r.rule_score) : "-";
+  renderActions(r.actions || [], $("todo"), $("actions"), r.label);
+  renderHappened(r.if_happened, $("happened"));
+  const atts = r.attachments || []; $("attBox").hidden = !atts.length;
+  $("attList").replaceChildren(...atts.map((a) => {
+    const icon = el("span", { className: "fi" }); icon.innerHTML = FILE_ICON;
+    return el("div", { className: "att" }, icon,
+      el("div", { style: "min-width:0" }, el("b", { textContent: a.filename }), el("span", { textContent: `${a.real_type} · ${fmtSize(a.size)}` + sandboxLine(a.sandbox) })),
+      el("span", { className: "badge " + a.verdict, textContent: a.verdict }));
+  }));
+  const h = r.headers; $("senderBox").hidden = !h;
+  if (h) {
+    $("hFrom").textContent = h.from_name ? `${h.from_name} <${h.from_address}>` : (h.from_address || "-");
+    $("hReply").textContent = h.reply_to || "Same as sender";
+    $("hReturn").textContent = h.return_path || "-";
+    authPills(h, $("hAuth"));
   }
+  flagList(r.flags, $("flags"));
+  const t = $("terms"); t.replaceChildren();
+  if (!r.top_terms.length) t.append(el("span", { className: "help", textContent: "No strong phishing words." }));
+  r.top_terms.forEach((w) => t.append(el("span", { className: "chip", textContent: w })));
+  const subject = h && h.subject ? h.subject : raw.split("\n").find((l) => l.trim()) || "Email";
+  addHistory("email", subject, r.label, r.score);
+  reveal($("result"));
+}
 
-  const terms = $("terms");
-  terms.replaceChildren();
-  if (!r.top_terms.length) {
-    terms.textContent = "No strong phishing words found.";
-    terms.className = "muted";
-  } else {
-    terms.className = "";
-    for (const t of r.top_terms) {
-      const c = document.createElement("span");
-      c.className = "chip";
-      c.textContent = t;
-      terms.append(c);
+/* ======================================================================
+   Scan a file
+   ====================================================================== */
+const FILE_TEXT = { Malicious: ["Dangerous file", ICONS.bad], Suspicious: ["Be careful with this file", ICONS.warn], Clean: ["No threats found", ICONS.ok] };
+let lastFile = null, sbTimer = null, appConfig = {};
+function scanFile(file) {
+  if (!file) return;
+  $("fileError").textContent = "";
+  if (file.size > 25 * 1024 * 1024) { $("fileError").textContent = "This file is larger than 25 MB. Choose a smaller file."; return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const data = String(reader.result).split(",")[1] || "";
+    lastFile = { name: file.name, data };
+    clearTimeout(sbTimer);
+    $("drop").querySelector("h3").textContent = "Scanning " + file.name + "…";
+    try { renderFile(await api("/api/scan-file", { filename: file.name, data })); }
+    catch (e) { $("fileError").textContent = e.message; }
+    finally { $("drop").querySelector("h3").textContent = "Drop a file here, or click to choose"; }
+  };
+  reader.readAsDataURL(file);
+}
+function renderFile(r) {
+  $("fileEmpty").hidden = true; $("fileResult").hidden = false;
+  const [title, icon] = FILE_TEXT[r.verdict];
+  $("fileIcon").className = "big " + r.verdict; $("fileIcon").innerHTML = icon;
+  $("fileBadge").className = "badge " + r.verdict; $("fileBadge").textContent = r.verdict;
+  $("fileTitle").textContent = title; $("fileName").textContent = r.filename;
+  renderActions(r.actions, $("fileTodo"), $("fileActions"), r.verdict);
+  renderHappened(r.if_happened, $("fileHappened"));
+  $("fType").textContent = r.real_type; $("fSize").textContent = fmtSize(r.size); $("fHash").textContent = r.sha256;
+  const vt = r.virustotal, cell = $("fVT"); cell.replaceChildren();
+  if (!vt) cell.textContent = "Not set up (optional)";
+  else if (vt.status === "error") cell.textContent = vt.error;
+  else if (vt.status === "unknown") cell.append("Never seen before by VirusTotal. ", el("a", { href: vt.link, target: "_blank", rel: "noopener", textContent: "Open report" }));
+  else cell.append(el("b", { textContent: `${vt.malicious} of ${vt.engines} engines detect it`, style: `color:${vt.malicious ? "var(--red)" : "var(--green)"}` }), " · ",
+    el("a", { href: vt.link, target: "_blank", rel: "noopener", textContent: "Open report" }));
+  flagList(r.flags, $("fileFlags"));
+  renderSandbox(r.sandbox, r.filename);
+  addHistory("file", r.filename, r.verdict, null);
+  reveal($("fileResult"));
+}
+$("fileInput").onchange = (e) => { scanFile(e.target.files[0]); e.target.value = ""; };
+$("drop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fileInput").click(); } };
+["dragenter", "dragover"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", (e) => scanFile(e.dataTransfer.files[0]));
+
+/* cloud sandbox: lookup by fingerprint is automatic; upload only after consent */
+function renderSandbox(sb, filename) {
+  const body = $("sbBody"); body.replaceChildren();
+  if (!appConfig.sandbox) {
+    body.append(el("p", { className: "help", style: "margin:0", textContent: "Optional: add a free Hybrid Analysis API key (PHISHGUARD_HA_API_KEY) to run files you're unsure about in a cloud sandbox, which watches what the file really does." }));
+    return;
+  }
+  if (!sb || sb.status === "error") { body.append(el("p", { className: "error", textContent: (sb && sb.error) || "Couldn't reach the sandbox." })); return; }
+  if (sb.status === "done") return sandboxResult(body, sb);
+  // unknown file: offer an upload, with clear consent
+  const box = el("input", { type: "checkbox" });
+  const go = el("button", { className: "btn primary small", textContent: "Run in cloud sandbox", disabled: true });
+  box.onchange = () => { go.disabled = !box.checked; };
+  go.onclick = () => submitSandbox(body, filename);
+  body.append(
+    el("p", { style: "margin:0 0 8px;font-size:14px", textContent: "No sandbox has analysed this file before. You can run it in Hybrid Analysis, which opens it in an isolated virtual machine and watches what it does (takes a few minutes)." }),
+    el("div", { className: "sb-warn", textContent: "The file is uploaded to Hybrid Analysis and may become visible to other security researchers. Don't upload private or work documents." }),
+    el("label", { className: "sb-consent" }, box, el("span", { textContent: "I understand. Upload this file to the sandbox." })), go);
+}
+async function submitSandbox(body, filename) {
+  if (!lastFile) return;
+  body.replaceChildren(el("p", { style: "margin:0;font-size:14px", textContent: "Uploading…" }));
+  try {
+    const job = await api("/api/sandbox/submit", { filename: lastFile.name, data: lastFile.data, consent: true });
+    const started = Date.now();
+    const poll = async () => {
+      let r;
+      try { r = await api("/api/sandbox/report", { job_id: job.job_id, filename }); }
+      catch (e) { body.replaceChildren(el("p", { className: "error", textContent: e.message })); return; }
+      if (r.status === "running") {
+        const min = Math.floor((Date.now() - started) / 60000);
+        body.replaceChildren(el("p", { style: "margin:0;font-size:14px", textContent: `Running in the sandbox (${String(r.state || "").replace("_", " ").toLowerCase() || "queued"})… ${min ? min + " min so far. " : ""}You can keep using PhishGuard.` }),
+          el("div", { className: "progress" }, el("span")));
+        if (Date.now() - started < 20 * 60000) sbTimer = setTimeout(poll, 20000);
+        else body.append(el("p", { className: "help", textContent: "Still running. Check the report on hybrid-analysis.com later." }));
+        return;
+      }
+      if (r.status === "error") { body.replaceChildren(el("p", { className: "error", textContent: r.error })); return; }
+      sandboxResult(body, r);
+      if (r.flags && r.flags.length) {          // add the sandbox findings to the file's red flags
+        const list = $("fileFlags");
+        if (list.textContent.includes("No red flags found.")) list.replaceChildren();
+        for (const f of r.flags) list.prepend(el("li", {}, el("span", { className: "sev " + f.severity, textContent: f.severity }),
+          el("span", {}, el("b", { textContent: f.name + ": ", style: "color:var(--ink)" }), f.detail)));
+        const v = r.verdict === "malicious" ? "Malicious" : "Suspicious";
+        const [title, icon] = FILE_TEXT[v];
+        $("fileIcon").className = "big " + v; $("fileIcon").innerHTML = icon;
+        $("fileBadge").className = "badge " + v; $("fileBadge").textContent = v; $("fileTitle").textContent = title;
+        if (r.actions) renderActions(r.actions, $("fileTodo"), $("fileActions"), v);
+        if (r.if_happened) renderHappened(r.if_happened, $("fileHappened"));
+      }
+    };
+    poll();
+  } catch (e) { body.replaceChildren(el("p", { className: "error", textContent: e.message })); }
+}
+function sandboxResult(body, sb) {
+  const v = sb.verdict, cls = v === "malicious" ? "Malicious" : v === "suspicious" ? "Suspicious" : "Clean";
+  const text = v === "malicious" ? "Behaved like malware" : v === "suspicious" ? "Showed suspicious behaviour" : "No harmful behaviour seen";
+  body.replaceChildren(
+    el("div", { className: "row", style: "margin-bottom:8px" }, el("span", { className: "badge " + cls, textContent: text }),
+      ...(sb.threat_score != null ? [el("span", { className: "help", style: "margin:0", textContent: `Threat score ${sb.threat_score}/100` })] : []),
+      ...(sb.family ? [el("span", { className: "chip", textContent: sb.family })] : [])),
+    ...(sb.signatures || []).map((g) => el("div", { className: "sb-sig" }, el("span", { className: "sev " + (g.level === "malicious" ? "high" : "medium"), textContent: g.level, style: "margin-right:8px" }), g.name)),
+    el("p", { className: "help" }, sb.environment ? `Run on ${sb.environment}. ` : "", el("a", { href: sb.link, target: "_blank", rel: "noopener", textContent: "Open the full report" })));
+}
+
+/* ======================================================================
+   Check a link
+   ====================================================================== */
+const URL_TEXT = { Dangerous: ["Dangerous website", ICONS.bad], Suspicious: ["Be careful with this link", ICONS.warn], Safe: ["No warning signs found", ICONS.ok] };
+$("urlInput").oninput = () => { $("urlError").textContent = ""; };
+$("urlForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const url = $("urlInput").value.trim();
+  if (!url) { $("urlError").textContent = "Paste a website address first."; return; }
+  busy($("urlBtn"), true, "Checking…");
+  try { renderUrl(await api("/api/check-url", { url, live: $("liveCheck").checked })); }
+  catch (err) { $("urlError").textContent = err.message; }
+  finally { busy($("urlBtn"), false, "Check link"); }
+};
+function renderUrl(r) {
+  $("urlEmpty").hidden = true; $("urlResult").hidden = false;
+  const [title, icon] = URL_TEXT[r.verdict];
+  $("urlIcon").className = "big " + r.verdict; $("urlIcon").innerHTML = icon;
+  $("urlBadge").className = "badge " + r.verdict; $("urlBadge").textContent = `${r.verdict} · ${pct(r.score)} risk`;
+  $("urlTitle").textContent = title; $("urlShown").textContent = r.url;
+  setMeter($("urlMeter"), $("urlMark"), r.score, r.verdict);
+  renderActions(r.actions, $("urlTodo"), $("urlActions"), r.verdict);
+  renderHappened(r.if_happened, $("urlHappened"));
+  $("uDomain").textContent = r.domain || "-";
+  $("uAge").textContent = r.domain_age_days == null ? "Unknown" : r.domain_age_days < 30 ? `Only ${r.domain_age_days} day(s) old` :
+    r.domain_age_days < 365 ? `${r.domain_age_days} days old` : `${Math.floor(r.domain_age_days / 365)} year(s) old`;
+  $("uFinal").textContent = !r.live_checked ? (r.page && r.page.error ? r.page.error : "Not checked") :
+    r.redirects.length ? `${r.final_url}  (after ${r.redirects.length} redirect${r.redirects.length > 1 ? "s" : ""})` : r.final_url;
+  const c = r.certificate;
+  $("uCert").textContent = !c ? (r.final_url.startsWith("http://") ? "None: the connection isn't encrypted" : "Not checked") :
+    c.valid === false ? "Not valid: " + c.error : c.valid ? `Valid, issued by ${c.issuer || "unknown"} ${c.age_days} day(s) ago` : "Couldn't check";
+  const p = r.page;
+  $("uPage").textContent = !p ? "Not checked" : p.error ? p.error : p.status ? `HTTP ${p.status}` :
+    `${p.title ? "\u201c" + p.title + "\u201d" : "(no title)"}${p.login_form ? " · asks for a password" : ""}`;
+  const rep = r.reputation || {}, box = $("uRep"); box.replaceChildren();
+  for (const [name, key] of [["VirusTotal", "virustotal"], ["Google Safe Browsing", "safe_browsing"], ["URLhaus", "urlhaus"]]) {
+    const v = rep[key]; let text, color = "var(--muted)";
+    if (!v) text = "Not set up";
+    else if (v.status === "error") text = "Couldn't check";
+    else if (key === "virustotal") { text = v.status === "unknown" ? "Not in database" : `${v.malicious} of ${v.engines} vendors flag it`; color = v.malicious ? "var(--red)" : "var(--green)"; }
+    else { text = v.status === "found" ? "Listed as dangerous" : "Not listed"; color = v.status === "found" ? "var(--red)" : "var(--green)"; }
+    box.append(el("div", { className: "rep-row" }, el("span", { textContent: name }), el("b", { textContent: text, style: "color:" + color })));
+  }
+  flagList(r.flags, $("urlFlags"));
+  addHistory("link", r.url, r.verdict, r.score);
+  reveal($("urlResult"));
+}
+
+/* ======================================================================
+   Config: model metrics, keys, extension status
+   ====================================================================== */
+const fmtPct = (x) => (x * 100).toFixed(1) + "%";
+fetch("/api/config").then((r) => r.json()).then((c) => {
+  appConfig = c;
+  if (c.watch_interval) $("rtLead").textContent = `Checks your inbox for new emails every ${c.watch_interval >= 60 ? Math.round(c.watch_interval / 60) + " minute" + (c.watch_interval >= 120 ? "s" : "") : c.watch_interval + " seconds"} and warns you about risky ones the moment they arrive. Keep this tab open.`;
+  if (c.ms_client_id) $("msClientField").hidden = true;
+  if (!c.google) $("googleHelp").textContent = "Needs a one-time, free setup in Google Cloud first (docs/GMAIL_SETUP.md, about 5 minutes). Until then, use an app password below.";
+  const on = Object.entries(c.reputation || {}).filter(([, v]) => v).map(([k]) => ({ virustotal: "VirusTotal", safe_browsing: "Google Safe Browsing", urlhaus: "URLhaus" })[k]);
+  $("repNote").textContent = on.length ? "Threat lists on: " + on.join(", ") + "." :
+    "Optional: add free API keys for VirusTotal, Google Safe Browsing or URLhaus to also check links against known threat lists (see README).";
+  $("vtNote").textContent = c.virustotal
+    ? "VirusTotal is on: the file's fingerprint (never the file) is checked against 70+ antivirus engines."
+    : "Optional: add a free VirusTotal API key (PHISHGUARD_VT_API_KEY) to also check files against 70+ antivirus engines. Only the file's fingerprint is sent, never the file.";
+  $("modelLine").textContent = `AI model loaded · ${(c.model_terms || 0).toLocaleString()} words`;
+  const m = c.metrics;
+  if (m) {
+    $("mAcc").textContent = fmtPct(m.accuracy); $("mPrec").textContent = fmtPct(m.precision);
+    $("mRec").textContent = fmtPct(m.recall); $("mAuc").textContent = m.roc_auc.toFixed(3);
+    if (m.emails_test) $("metricLead").textContent = `Tested on ${m.emails_test.toLocaleString()} emails the model had never seen.`;
+    if (m.emails_total) $("metricNote").textContent = `Trained on ${(m.emails_total - (m.emails_test || 0)).toLocaleString()} of ${m.emails_total.toLocaleString()} labelled emails.` +
+      (m.phishing_missed != null ? ` In the test it missed ${m.phishing_missed} phishing emails and raised ${m.false_alarms} false alarms.` : "");
+  } else $("metricNote").textContent = "Run train.py to measure the model.";
+  const st = $("extState");
+  st.className = "state " + (c.extension_model ? "ok" : "warn");
+  st.textContent = c.extension_model ? "The AI model is already exported into the extension. You can skip step 1."
+    : "The AI model isn't in the extension yet. Do step 1 first, or the extension will use the rules only.";
+}).catch(() => { $("modelDot").classList.add("off"); $("modelLine").textContent = "App not reachable"; });
+
+/* ======================================================================
+   Inbox
+   ====================================================================== */
+let provider = "gmail", session = null, messages = [];
+const HELP = {
+  gmail: ["Gmail needs an app password, not your normal password. Turn on 2-Step Verification, then create one at ", "https://myaccount.google.com/apppasswords", "myaccount.google.com/apppasswords"],
+  yahoo: ["Yahoo needs an app password. Create one in Account security, under ", "https://login.yahoo.com/account/security", "Generate app password"],
+  custom: ["Use your provider's IMAP server (port 993, SSL) and an app password if your provider offers one.", "", ""]
+};
+function setProvider(p) {
+  provider = p;
+  document.querySelectorAll(".providers button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.provider === p));
+  $("pwForm").hidden = p === "outlook"; $("msForm").hidden = p !== "outlook"; $("hostField").hidden = p !== "custom";
+  $("googleBox").hidden = p !== "gmail";
+  $("connectError").textContent = "";
+  if (p !== "outlook") {
+    const [txt, url, label] = HELP[p];
+    $("pwHelp").replaceChildren(txt, ...(url ? [el("a", { href: url, target: "_blank", rel: "noopener", textContent: label }), "."] : []));
+    $("cEmail").placeholder = p === "gmail" ? "you@gmail.com" : p === "yahoo" ? "you@yahoo.com" : "you@example.com";
+  }
+}
+document.querySelectorAll(".providers button").forEach((b) => b.onclick = () => setProvider(b.dataset.provider));
+setProvider("gmail");
+
+$("pwForm").onsubmit = async (e) => {
+  e.preventDefault();
+  busy($("connectBtn"), true, "Connecting…"); $("connectError").textContent = "";
+  try {
+    const r = await api("/api/mail/connect", { provider, email: $("cEmail").value, password: $("cPassword").value, host: $("cHost").value });
+    $("cPassword").value = ""; connected(r);
+  } catch (err) { $("connectError").textContent = err.message; }
+  finally { busy($("connectBtn"), false, "Connect and scan"); }
+};
+$("msForm").onsubmit = async (e) => {
+  e.preventDefault();
+  busy($("msBtn"), true, "Contacting Microsoft…"); $("connectError").textContent = "";
+  try {
+    const f = await api("/api/mail/ms/start", { email: $("msEmail").value, client_id: $("msClient").value });
+    $("msUserCode").textContent = f.user_code; $("msLink").href = f.verification_uri; $("msCode").hidden = false;
+    window.open(f.verification_uri, "_blank", "noopener");
+    const deadline = Date.now() + 15 * 60 * 1000;
+    while (Date.now() < deadline) {
+      await new Promise((ok) => setTimeout(ok, f.interval * 1000));
+      const p = await api("/api/mail/ms/poll", { flow: f.flow });
+      if (p.status === "ok") { $("msCode").hidden = true; connected(p); return; }
+    }
+    throw new Error("The sign-in code expired. Start again.");
+  } catch (err) { $("connectError").textContent = err.message; $("msCode").hidden = true; }
+  finally { busy($("msBtn"), false, "Sign in with Microsoft"); }
+};
+function connected(r) {
+  session = r.session; $("connectedAs").textContent = r.email;
+  $("openMailbox").href = `/mailbox#session=${encodeURIComponent(r.session)}&email=${encodeURIComponent(r.email)}`;
+  $("connectPanel").hidden = true; $("inboxArea").hidden = false; scan();
+}
+$("scanBtn").onclick = () => scan();
+$("folder").onchange = () => scan();
+$("limit").onchange = () => scan();
+$("disconnectBtn").onclick = async () => {
+  stopRealtime(false);
+  try { await api("/api/mail/disconnect", { session }); } catch (e) {}
+  session = null; messages = []; $("mailList").replaceChildren();
+  $("inboxArea").hidden = true; $("connectPanel").hidden = false;
+};
+async function scan() {
+  busy($("scanBtn"), true, "Scanning…"); $("scanStatus").textContent = "Checking your emails. This can take a minute for 100 emails.";
+  $("mailList").replaceChildren(); $("kpis").replaceChildren(); $("actionbar").hidden = true;
+  try {
+    const r = await api("/api/mail/scan", { session, folder: $("folder").value, limit: +$("limit").value });
+    messages = r.messages; renderInbox(r);
+  } catch (e) {
+    $("scanStatus").textContent = e.message;
+    if (/session has ended|Not connected/.test(e.message)) $("disconnectBtn").click();
+  } finally { busy($("scanBtn"), false, "Scan again"); }
+}
+function renderInbox(r) {
+  const c = r.counts;
+  $("kpis").replaceChildren(
+    el("div", { className: "kpi" }, el("span", { textContent: "Emails scanned" }), el("b", { textContent: messages.length })),
+    el("div", { className: "kpi p" }, el("span", { textContent: "Phishing" }), el("b", { textContent: c.Phishing })),
+    el("div", { className: "kpi s" }, el("span", { textContent: "Suspicious" }), el("b", { textContent: c.Suspicious })),
+    el("div", { className: "kpi k" }, el("span", { textContent: "Safe" }), el("b", { textContent: c.Safe })));
+  $("scanStatus").textContent = messages.length ? `Checked the last ${messages.length} emails in ${r.folder === "spam" ? "Spam" : "your inbox"}. Most dangerous first.` : "This folder is empty.";
+  const list = $("mailList");
+  for (const m of messages) {
+    const box = el("input", { type: "checkbox", ariaLabel: "Select " + m.subject });
+    box.dataset.uid = m.uid; box.onchange = updateSelection;
+    const detail = el("div", { className: "detail", hidden: true });
+    const toggle = el("button", { className: "expand", ariaLabel: "Show details", ariaExpanded: "false", textContent: "+" });
+    toggle.onclick = () => {
+      const open = detail.hidden; detail.hidden = !open; toggle.textContent = open ? "\u2212" : "+"; toggle.ariaExpanded = String(open);
+      if (open && !detail.childElementCount) {
+        const ul = el("ul", { className: "flags" }); flagList(m.flags, ul);
+        if (m.auth) { const a = el("div"); authPills(m.auth, a); detail.append(a); }
+        const todo = el("div", { className: "todo" }, el("h4", { textContent: "What to do" }), el("ol"));
+        renderActions(m.actions || [], todo, todo.querySelector("ol"), m.label);
+        detail.append(todo, el("p", { className: "help", textContent: `AI score ${pct(m.ml_probability)} · ${m.flags.length} red flag(s)`, style: "margin:0 0 8px" }), ul);
+      }
+    };
+    list.append(el("div", { className: "mail-row" }, box,
+      el("span", { className: "badge " + m.label }, m.label + " ", el("em", { textContent: pct(m.score) })),
+      el("div", { style: "min-width:0" }, el("div", { className: "who", textContent: m.from || "(unknown sender)" }),
+        el("div", { className: "subj" }, m.subject, ...(m.attachments && m.attachments.length ? [el("span", {
+          className: "clip" + (m.attachments.some((a) => a.verdict === "Malicious") ? " bad" : ""),
+          textContent: "📎 " + m.attachments.length + (m.attachments.some((a) => a.verdict === "Malicious") ? " dangerous" : "") })] : []))),
+      el("div", { className: "date", textContent: m.date }), toggle, detail));
+  }
+  $("actionbar").hidden = !messages.length; updateSelection();
+}
+/* real-time protection */
+let rtOn = false, rtTimer = null, rtAfter = 0, rtUnseen = 0;
+const baseTitle = () => document.title.replace(/^\(\d+\) /, "");
+$("rtBtn").onclick = () => (rtOn ? stopRealtime(true) : startRealtime());
+async function startRealtime() {
+  busy($("rtBtn"), true, "Turning on…");
+  if ("Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch (e) {} }
+  try {
+    const st = await api("/api/mail/watch", { session, on: true });
+    rtOn = true; rtAfter = 0; $("rtList").replaceChildren(); $("rtEmpty").hidden = false; $("rtFeed").hidden = false;
+    rtStatus(st); pollRealtime();
+  } catch (e) { $("rtLead").textContent = e.message; }
+  finally { busy($("rtBtn"), false, rtOn ? "Turn off" : "Turn on"); }
+}
+async function stopRealtime(tellServer) {
+  clearTimeout(rtTimer); rtTimer = null;
+  if (tellServer && session) { try { await api("/api/mail/watch", { session, on: false }); } catch (e) {} }
+  rtOn = false; $("rtState").className = "rt-state"; $("rtState").textContent = "Off"; $("rtBtn").textContent = "Turn on";
+  rtUnseen = 0; document.title = baseTitle();
+}
+function rtStatus(st) {
+  const on = st.watching;
+  $("rtState").className = "rt-state" + (on ? " on" : ""); $("rtState").textContent = on ? "On" : "Off";
+  $("rtBtn").textContent = on ? "Turn off" : "Turn on";
+  if (st.error) $("rtLead").textContent = st.error;
+  else if (on && st.last_check) $("rtLead").textContent = `Watching your inbox. Last checked ${new Date(st.last_check * 1000).toLocaleTimeString()}, ${st.checked} new email${st.checked === 1 ? "" : "s"} checked so far. Keep this tab open.`;
+}
+async function pollRealtime() {
+  if (!rtOn) return;
+  try {
+    const st = await api("/api/mail/events", { session, after: rtAfter });
+    for (const e of st.events) { rtAfter = Math.max(rtAfter, e.id); rtEvent(e); }
+    rtStatus(st);
+    if (!st.watching) { rtOn = false; return; }
+  } catch (e) { $("rtLead").textContent = e.message; if (/session has ended/.test(e.message)) { stopRealtime(false); return; } }
+  rtTimer = setTimeout(pollRealtime, 10000);
+}
+function rtEvent(e) {
+  $("rtEmpty").hidden = true;
+  const when = new Date(e.time * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const item = el("div", { className: "rt-item new" },
+    el("span", { className: "badge " + e.label }, e.label + " ", el("em", { textContent: pct(e.score) })),
+    el("div", { style: "min-width:0" }, el("div", { className: "who", textContent: `${e.from || "(unknown sender)"}: ${e.subject}` }),
+      el("div", { className: "why", textContent: e.trust ? `Verified sender: ${e.trust.provider}` : e.reason || (e.actions || [])[0] || "" })),
+    el("span", { className: "t", textContent: when }));
+  $("rtList").prepend(item);
+  if (e.label !== "Safe") {
+    rtUnseen++; document.title = `(${rtUnseen}) ${baseTitle()}`;
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        const n = new Notification(e.label === "Phishing" ? "PhishGuard: phishing email arrived" : "PhishGuard: suspicious email arrived",
+          { body: `${e.subject}\nFrom: ${e.from}\nDon't click its links or open its attachments.`, tag: "phishguard-" + e.id });
+        n.onclick = () => { window.focus(); n.close(); };
+      } catch (err) {}
     }
   }
-  $("result").hidden = false;
-  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { rtUnseen = 0; document.title = baseTitle(); } });
+
+function selected() { return [...document.querySelectorAll("#mailList input:checked")].map((b) => b.dataset.uid); }
+function updateSelection() {
+  const n = selected().length;
+  $("selCount").textContent = n ? `${n} email${n > 1 ? "s" : ""} selected` : "Select emails to move them to quarantine";
+  $("quarantineBtn").disabled = !n;
+}
+$("selectRisky").onclick = () => {
+  document.querySelectorAll("#mailList input").forEach((b) => { b.checked = messages.find((m) => m.uid === b.dataset.uid)?.label === "Phishing"; });
+  updateSelection();
+};
+$("quarantineBtn").onclick = async () => {
+  const uids = selected(); if (!uids.length) return;
+  if (!confirm(`Move ${uids.length} email(s) to the "PhishGuard-Quarantine" folder? You can move them back from your mail app.`)) return;
+  busy($("quarantineBtn"), true, "Moving…");
+  try { const r = await api("/api/mail/quarantine", { session, folder: $("folder").value, uids }); $("scanStatus").textContent = `Moved ${r.moved} email(s) to PhishGuard-Quarantine.`; await scan(); }
+  catch (e) { $("scanStatus").textContent = e.message; }
+  finally { busy($("quarantineBtn"), false, "Move to quarantine"); }
+};
+
+route();
 </script>
 </body>
 </html>
