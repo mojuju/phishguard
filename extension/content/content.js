@@ -138,6 +138,14 @@
     return urls;
   }
 
+  // Where Gmail serves this email's attachments (used when "Show original" leaves a file's content out).
+  function attBase(hex) {
+    const ik = findIk();
+    if (!ik || !HEX_ID.test(hex || "")) return "";
+    const n = (/\/mail\/u\/(\d+)/.exec(location.pathname) || [, "0"])[1];
+    return `https://mail.google.com/mail/u/${n}/?ui=2&ik=${ik}&permmsgid=msg-f:${BigInt("0x" + hex).toString()}&th=${hex}&view=att&disp=safe`;
+  }
+
   function extractRaw(text) {
     if (/id=["']?raw_message_text/.test(text)) {
       const pre = new DOMParser().parseFromString(text, "text/html").getElementById("raw_message_text");
@@ -314,7 +322,7 @@
         while (queue.length) {
           const r = queue.shift();
           const raw = await fetchRaw(r.msgId);
-          const res = raw ? await send({ type: "inboxRaw", raw }) : null;
+          const res = raw ? await send({ type: "inboxRaw", raw, att: attBase(r.msgId) }) : null;
           if (res && res.badge) { rowResults.set(r.msgId, res); badge(r, res); }
           else preview.push(r);
         }
@@ -566,7 +574,9 @@
         el("div", { class: "sub", style: "margin-top:8px", text: "Only the names were checked. Turn on \u201cCheck attachments\u201d in PhishGuard's settings to scan the files and ask the sandbox." })]);
     if (!r.files)
       return el("section", {}, [head, el("div", { class: "sub" }, [el("span", { class: "spin" }), "Checking the attachments\u2026"])]);
-    return el("section", {}, [head, ...r.files.map(fileRow)]);
+    const hint = r.needsAttachPermission ? el("div", { class: "sub", style: "margin-top:8px", text:
+      "Gmail left some of these files out of the original. Turn on \u201cCheck attachments\u201d in PhishGuard's settings so they can be read (pictures and QR codes too)." }) : null;
+    return el("section", {}, [head, ...r.files.map(fileRow), hint]);
   }
 
   function fileRow(f) {
@@ -648,7 +658,7 @@
     const { key, msgId, ...payload } = email;
     // Gmail: check the full original (headers, SPF/DKIM/DMARC, attachments). Otherwise: what's on screen.
     const raw = await fetchRaw(msgId);
-    const result = raw ? await send({ type: "analyzeRawEmail", raw }) : await send({ type: "analyzeEmail", email: payload });
+    const result = raw ? await send({ type: "analyzeRawEmail", raw, att: attBase(msgId) }) : await send({ type: "analyzeEmail", email: payload });
     if (current !== email) return; // the user opened another email meanwhile
     if (result.error) {
       setButton(null);

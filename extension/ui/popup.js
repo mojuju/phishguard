@@ -109,7 +109,9 @@ chrome.storage.local.get({ gmailDiag: null }, ({ gmailDiag: d }) => {
   if (!d.working && d.tries && d.tries.length) lines.push(...d.tries.slice(-4));
   if (d.sample) lines.push(`Last original: ${d.sample.length.toLocaleString()} chars \u00B7 authentication results: ${d.sample.auth ? "yes" : "no"} \u00B7 Gmail-wrapped links: ${d.sample.wrapped ? "yes" : "no"}`,
     "Headers: " + d.sample.headers.join(", "));
-  chrome.storage.local.get({ qrDiag: null }, ({ qrDiag: q }) => {
+  chrome.storage.local.get({ qrDiag: null, attachHint: 0 }, ({ qrDiag: q, attachHint: hint }) => {
+    if (hint && !document.getElementById("checkAttachments").checked)
+      lines.push("Some emails have pictures or files Gmail's original leaves out. Turn on \u201cCheck attachments\u201d below so PhishGuard can read them.");
     if (q) lines.push(`Last QR check: \u201c${(q.subject || "").slice(0, 40)}\u201d \u00B7 ${q.type || "?"}, ${q.size} bytes${q.pixels ? ", " + q.pixels : ""} \u00B7 reader ${q.jsqr ? "loaded" : "missing"} \u00B7 canvas ${q.canvas ? "ok" : "missing"} \u00B7 ${q.result}`,
       `Picture data: encoding ${q.cte || "none"} \u00B7 ${q.bodyChars ?? "?"} chars \u00B7 starts \u201c${q.start || ""}\u201d`);
     else lines.push("Last QR check: none yet");

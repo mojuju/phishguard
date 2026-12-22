@@ -138,15 +138,23 @@
     const msg = M.parse(String(raw));
     const hdr = M.analyzeHeaders(msg);
     const files = [];
-    for (const part of M.attachments(msg)) {
-      const bytes = M.payloadBytes(part);
+    const parts = M.attachments(msg);
+    const partBytes = new Map();
+    const named = parts.filter((p) => p.filename());
+    for (const [i, part] of parts.entries()) {
+      let bytes = M.payloadBytes(part);
+      // Gmail's "Show original" can leave a file's content out. Ask the caller to fetch that one attachment.
+      if (!bytes.length && options.fillPart && part.get("content-transfer-encoding").toLowerCase().trim() === "base64") {
+        try { bytes = (await options.fillPart(named.indexOf(part), i, part.type)) || bytes; } catch (e) { /* keep empty */ }
+      }
+      partBytes.set(part, bytes);
       const rep = await PG.files.scanFile(part.filename() || "", bytes);
       if (options.sandbox) await options.sandbox(rep, bytes);
       files.push(rep);
     }
     let text = M.bodyText(msg);
     let flags = [...R.analyzeText(text), ...hdr.flags, ...files.flatMap((f) => f.flags)];
-    const images = M.attachments(msg).filter((p) => p.type.startsWith("image/"));
+    const images = parts.filter((p) => p.type.startsWith("image/"));
     const words = (text.toLowerCase().replace(/https?:\/\/[^\s"'<>)\]]+/gi, " ").match(/[a-z0-9]+/g) || []).length;
     const imageOnly = images.length > 0 && words < IMAGE_ONLY_WORDS;
     if (imageOnly) flags.push(R.flag("image_only", "medium", "The message is a picture with almost no text, a trick to hide " +
@@ -157,7 +165,7 @@
         let link = null;
         const info = { subject: hdr.subject, cte: part.get("content-transfer-encoding"), bodyChars: (part.body || "").length,
           start: (part.body || "").trim().slice(0, 24), parts: images.length };
-        try { link = await options.readQr(M.payloadBytes(part), part.type, info); } catch (e) { link = null; }
+        try { link = await options.readQr(partBytes.get(part) || M.payloadBytes(part), part.type, info); } catch (e) { link = null; }
         if (!link) continue;
         const isUrl = /^https?:\/\//i.test(link);
         const host = isUrl ? R.parseUrl(R.unwrapRedirect(link)).host : "";

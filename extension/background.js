@@ -134,9 +134,38 @@ async function decodeQr(bytes, type, diag) {
   return code && code.data ? code.data : null;
 }
 
+// Gmail sometimes leaves a file's content out of "Show original". Fetch that attachment directly
+// (needs the "Check attachments" permission). att = the email's attachment address from the content script.
+function partFiller(att) {
+  if (!att || !/^https:\/\/mail\.google\.com\/mail\/u\/\d+\/\?/.test(att)) return null;
+  return async (ordinal, index, type) => {
+    if (!(await chrome.permissions.contains({ origins: ATTACH_ORIGINS }))) { needAttachPermission = true; return null; }
+    const tries = [...new Set([ordinal, index].filter((n) => n >= 0).map((n) => n + 1))];
+    for (const k of tries) {
+      try {
+        const bytes = await fetchAttachment(`${att}&attid=0.${k}`);
+        if (!bytes.length || looksLikeHtml(bytes)) continue;
+        if (type.startsWith("image/") && !isImage(bytes)) continue;
+        return bytes;
+      } catch (e) { /* try the next form */ }
+    }
+    return null;
+  };
+}
+let needAttachPermission = false;
+function attachHint(r) {
+  if (needAttachPermission) { r.needsAttachPermission = true; chrome.storage.local.set({ attachHint: Date.now() }); }
+  needAttachPermission = false;
+  return r;
+}
+const looksLikeHtml = (b) => /^\s*<(!doctype|html)/i.test(new TextDecoder().decode(b.slice(0, 64)));
+const isImage = (b) => (b[0] === 0x89 && b[1] === 0x50) || (b[0] === 0xff && b[1] === 0xd8) || (b[0] === 0x47 && b[1] === 0x49) ||
+  (b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57) || (b[0] === 0x42 && b[1] === 0x4d);
+
 // Full check of an original email: headers, text, links (with domain age), attachments (with the sandbox).
-async function analyzeRawFull(model, raw, s) {
+async function analyzeRawFull(model, raw, s, att) {
   return PG.analyzer.analyzeRaw(model, raw, {
+    fillPart: partFiller(att),
     settings: lookupSettings(s),
     senderAge,
     readQr,
@@ -260,13 +289,14 @@ const handlers = {
       return evidenceRule(await analyzeRawFull(model, text, s));
     return evidenceRule(await PG.analyzer.analyzeEmail(model, { text: text.slice(0, 500000) }, { settings: lookupSettings(s) }));
   },
-  async analyzeRawEmail({ raw }) {
+  async analyzeRawEmail({ raw, att }) {
     const [model, s] = await Promise.all([loadModel(), getSettings()]);
-    return evidenceRule(await analyzeRawFull(model, String(raw || ""), s));
+    return attachHint(evidenceRule(await analyzeRawFull(model, String(raw || ""), s, att)));
   },
-  async inboxRaw({ raw }) {
+  async inboxRaw({ raw, att }) {
     const model = await loadModel();
-    const r = evidenceRule(await PG.analyzer.analyzeRaw(model, String(raw || ""), { quick: true, senderAge, readQr }));
+    const r = evidenceRule(await PG.analyzer.analyzeRaw(model, String(raw || ""), { quick: true, senderAge, readQr, fillPart: partFiller(att) }));
+    attachHint(r);
     return { badge: badgeOf(r, "full"), result: r };
   },
   async checkUrl({ url }) {
