@@ -108,6 +108,19 @@ pip install pytest
 pytest
 ```
 
+## Updating
+
+Windows (PowerShell): download the latest version over your PhishGuard folder. Your trained model
+(`models/`, `extension/model/model.json`) is not in the repository, so it is kept.
+
+```powershell
+$z = "$env:TEMP\phishguard.zip"; Invoke-WebRequest https://github.com/mojuju/phishguard/archive/refs/heads/main.zip -OutFile $z
+Expand-Archive $z "$env:TEMP\phishguard-update" -Force
+Copy-Item "$env:TEMP\phishguard-update\phishguard-main\*" "PATH\TO\phishguard" -Recurse -Force
+```
+
+Then click **↻** on PhishGuard in `chrome://extensions`. With Git: `git pull`.
+
 ## Scanning your inbox
 
 Open the **Scan my inbox** tab, pick your provider and connect:
